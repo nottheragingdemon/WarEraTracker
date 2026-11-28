@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.25.2 — 2026-11-28
+- **Oil & Paper:** Account status is now the first tab and opens by default, with a **Low reserves** section at the top listing every country with under 2 days of oil or paper left.
+
 ## 2.25.1 — 2026-11-28
 - **Oil & Paper → Account status:** new columns after the nation, **Oil days left** and **Paper days left** (estimated balance divided by the current use; empty without a balance).
 

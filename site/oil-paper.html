@@ -36,7 +36,7 @@
 <script>
 (function(){
 "use strict";
-var D=null,st={tab:"items",from:"",to:"",inat:-1,iitem:"all",srt:{}};
+var D=null,st={tab:"status",from:"",to:"",inat:-1,iitem:"all",srt:{}};
 var $=function(i){return document.getElementById(i)};
 var el=window.weEl;
 var num=window.weNum;
@@ -51,10 +51,10 @@ var kpis=window.weKpis;
 var card=window.weCard;
 
 function inRange(ts){var d=ts.slice(0,10);return(!st.from||d>=st.from)&&(!st.to||d<=st.to)}
-var TABS=[["items","Oil & paper"],["status","Account status"]];
+var TABS=[["status","Account status"],["items","Oil & paper"]];
 function tabs(){var t=$("tabs");t.textContent="";TABS.forEach(function(x){var b=el("button",{role:"tab",text:x[1],"aria-selected":String(st.tab===x[0])});
   b.onclick=function(){st.tab=x[0];try{history.replaceState(null,"","#"+x[0])}catch(e){}render()};t.appendChild(b)});}
-function render(){tabs();if(st.tab==="status")renderStatus();else renderItems()}
+function render(){tabs();if(st.tab==="items")renderItems();else renderStatus()}
 /* ---------- citizen donations tab ---------- */
 /* a table whose column headings sort it: cols = [heading, display(row), sortValue(row), numeric]; the sort is remembered per table */
 function sortTable(key,cols,rows,def,onRow,selOf){   // the first column is the row's name: it leads the compact phone card
@@ -109,6 +109,12 @@ function renderStatus(){
   if(!A.length){v.appendChild(card("Account status",[el("div",{class:"note",text:"No account readings yet. They appear after the next hourly refresh."})]));return}
   var dash=function(x){return x==null?"":m0(x)};
   var left=function(bal,perDay){return bal==null||perDay==null?"":perDay<=0?"\u221e":(Math.max(0,bal)/perDay).toFixed(1)};   // estimated balance / use a day; empty without a balance
+  var days=function(bal,perDay){return bal==null||perDay==null||perDay<=0?null:Math.max(0,bal)/perDay};
+  var low=[];A.forEach(function(r){var o=days(r[5],r[1]/24),p=days(r[6],r[3]);
+    if(o!=null&&o<2)low.push([r[0],"Oil",o,r[5]]);if(p!=null&&p<2)low.push([r[0],"Paper",p,r[6]])});
+  low.sort(function(a,b){return a[2]-b[2]});
+  v.appendChild(card("Low reserves (under 2 days)",low.length?[tbl([["Nation",function(x){return nm(x[0])}],["Item",function(x){return x[1]}],["Days left",function(x){return x[2].toFixed(1)},1],["Balance (est.)",function(x){return m0(x[3])},1]],low)]
+    :[el("div",{class:"note",text:"No country has less than 2 days of oil or paper left."})]));
   v.appendChild(card("Account status ("+A.length+" countries)",[tbl([["Nation",function(r){return nm(r[0])}],["Oil days left",function(r){return left(r[5],r[1]/24)},1],["Paper days left",function(r){return left(r[6],r[3])},1],["Oil an hour",function(r){return dash(r[1])},1],["Paper a day",function(r){return dash(r[3])},1],
     ["Oil balance (est.)",function(r){return dash(r[5])},1],["Paper balance (est.)",function(r){return dash(r[6])},1],["Balance reported (UTC)",function(r){return r[7]?fmtD(r[7]):""}]],A),
     el("div",{class:"note",text:"Oil an hour = active bunkers, bases, pacification centers and state army headquarters. Paper a day = alliance, sworn enemy and defensive pacts, taken at 00:00 UTC. Days left = estimated balance divided by the current use a day. Balances are empty until a country\u2019s account is reported; the estimate then subtracts these costs, transfers and law enactments."})]));
