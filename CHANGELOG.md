@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.23.0 — 2026-11-28
+- **EA Money Transfers → Oil & paper:** new **account (estimated)** cards for Ireland and the United States: oil and paper now, worked out from the balances the owner reported (28 Nov 21:09 UTC). Every Country Money transfer the country sends, to any country, takes 0.5 x the amount in paper; oil and paper bought and sold by its government accounts are added. Bunker and base upkeep is not included. The sent transfers are listed under each card.
+
 ## 2.22.0 — 2026-11-28
 - **EA Money Transfers → Oil & paper:** new **Country account trades** section: the oil and paper each country buys and sells through its country account, per nation and item, plus a by-official table (president, vice president, ministers) for the last 30 days. The game records the acting official as the buyer or seller, so these are read from those accounts; it cannot separate an official's own oil or paper trade from the treasury's.
 

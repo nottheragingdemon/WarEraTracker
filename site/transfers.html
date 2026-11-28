@@ -160,6 +160,7 @@ function renderItems(){
   var itSel=el("select");[["all","Oil and paper"],["oil","Oil"],["paper","Paper"]].forEach(function(o){itSel.appendChild(el("option",{value:o[0],text:o[1]}))});
   itSel.value=st.iitem;itSel.onchange=function(){st.iitem=this.value;render()};
   v.appendChild(el("div",{class:"filters"},[el("label",{},["Nation",natSel]),el("label",{},["Item",itSel])]));
+  renderTreasury(v);
   var F=all.filter(function(r){return inRange(r[1])&&(st.inat<0||r[0]===st.inat)&&(st.iitem==="all"||r[2]===st.iitem)});
   var T=F.reduce(function(a,r){a.bu+=r[3];a.bm+=r[4];a.su+=r[6];a.sm+=r[7];return a},{bu:0,bm:0,su:0,sm:0});
   v.appendChild(kpis([[m0(T.bu),"Units bought"],[m0(T.bm),"Paid for purchases"],[m0(T.su),"Units sold"],[m0(T.sm),"Received for sales"],[m0(T.bu-T.su),"Net units bought"]]));
@@ -176,6 +177,16 @@ function renderItems(){
   var drows=Object.keys(days).sort().reverse().map(function(k){return[days[k]]});
   v.appendChild(card("Per day"+(st.inat>=0?": "+nm(st.inat):""),[tbl([["Date",function(r){return r[0].d}],["Bought",function(r){return m0(r[0].bu)},1],["Sold",function(r){return m0(r[0].su)},1],["Net bought",function(r){return m0(r[0].bu-r[0].su)},1]],drows)]));
   renderGov(v)}
+/* estimated oil and paper in a country account: the balance the owner reported, then the paper taken by every Country Money transfer sent and the government accounts' trades since */
+function renderTreasury(v){
+  var T=(D.treasury||[]).filter(function(r){return st.inat<0||r[0]===st.inat});
+  T.forEach(function(r){
+    var out=(D.treasuryOut||[]).filter(function(o){return o[1]===r[0]});
+    var kids=[kpis([[m0(r[12]),"Oil now (est.)"],[m0(r[11]),"Paper now (est.)"]]),
+      el("div",{class:"note",text:"Reported "+fmtD(r[1])+" UTC: oil "+m0(r[2])+", paper "+m0(r[3])+". Since then: money sent "+m0(r[4])+" in "+r[5]+" transfers, which takes "+m0(r[6])+" paper; paper bought "+m0(r[7])+", sold "+m0(r[8])+"; oil bought "+m0(r[9])+", sold "+m0(r[10])+" (government accounts). Bunker and base upkeep, and anything else the API does not list, is not included."})];
+    if(out.length)kids.push(tbl([["Sent (UTC)",function(o){return fmtD(o[0])}],["To",function(o){return o[2]==null?"–":nm(o[2])}],["Money",function(o){return m0(o[3])},1],["Paper taken",function(o){return m0(o[4])},1]],out.slice(0,30)));
+    else kids.push(el("div",{class:"note",text:"No Country Money transfers sent since the balance was reported."}));
+    v.appendChild(card(nm(r[0])+" account (estimated)",kids))})}
 /* the country accounts' own oil and paper trades: the treasury trades through the president, vice president and ministers (the game records the acting official) */
 function renderGov(v){
   var G=(D.govFlows||[]).filter(function(r){return inRange(r[1])&&(st.inat<0||r[0]===st.inat)&&(st.iitem==="all"||r[2]===st.iitem)});
@@ -214,7 +225,7 @@ function dailyCard(cits){
   return card(title,kids)}
 function setRange(days){var to=new Date(),from=new Date(Date.now()-days*864e5);st.to=days?to.toISOString().slice(0,10):"";st.from=days?from.toISOString().slice(0,10):"";$("f-from").value=st.from;$("f-to").value=st.to;render()}
 function stale(){window.weStale(D.generated)}
-fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["donors","itemFlows","govFlows","govOfficials"]);
+fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["donors","itemFlows","govFlows","govOfficials","treasury","treasuryOut"]);
   D=d;D.transfers=D.transfers||[];D.battles=D.battles||[];stale();
   [["7 days",7],["30 days",30],["90 days",90],["All",0]].forEach(function(q){var b=el("button",{class:"chip",text:q[0]});b.onclick=function(){setRange(q[1])};$("quick").appendChild(b)});
   $("f-from").onchange=function(){st.from=this.value;render()};$("f-to").onchange=function(){st.to=this.value;render()};
