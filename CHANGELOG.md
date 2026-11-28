@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.26.0 — 2026-11-29
+- **Oil & Paper → Account status:** new **Recent changes (14 days)** card: state armies added or removed and their headquarters activated, deactivated or changed, buildings in the regions (activated, deactivated, level, oil cost following development), defensive pacts, sworn enemy, alliance members, government type, and development (compared once a day).
+
 ## 2.25.4 — 2026-11-28
 - **Oil & Paper:** the daily paper cost of a federation is halved (shown on the account card); the paper amounts are rounded down like the game.
 

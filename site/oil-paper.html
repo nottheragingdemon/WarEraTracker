@@ -118,6 +118,9 @@ function renderStatus(){
   v.appendChild(card("Account status ("+A.length+" countries)",[tbl([["Nation",function(r){return nm(r[0])}],["Oil days left",function(r){return left(r[5],r[1]*24)},1],["Paper days left",function(r){return left(r[6],r[3])},1],["Oil an hour",function(r){return dash(r[1])},1],["Paper a day",function(r){return dash(r[3])},1],
     ["Oil balance (est.)",function(r){return dash(r[5])},1],["Paper balance (est.)",function(r){return dash(r[6])},1],["Balance reported (UTC)",function(r){return r[7]?fmtD(r[7]):""}]],A),
     el("div",{class:"note",text:"Oil an hour = active bunkers, bases, pacification centers and state army headquarters. Paper a day = alliance, sworn enemy and defensive pacts (halved for a federation), taken at 00:00 UTC. Days left = estimated balance divided by the current use a day. Balances are empty until a country\u2019s account is reported; the estimate then subtracts these costs, transfers and law enactments."})]));
+  var CH=(D.accountChanges||[]).slice();
+  v.appendChild(card("Recent changes (14 days)",CH.length?[tbl([["When (UTC)",function(x){return fmtD(x[0])}],["Nation",function(x){return nm(x[1])}],["Change",function(x){return x[2]}],["Detail",function(x){return x[3]}]],CH)]
+    :[el("div",{class:"note",text:"No changes yet. Checked each refresh: state armies and their headquarters, buildings in the regions (active, level, oil cost), defensive pacts, sworn enemy, alliance members, government type; development is compared once a day. The first reading is only a starting point."})]));
   A.forEach(function(r){var det=r[2]||[];if(!det.length)return;
     v.appendChild(card(nm(r[0])+": oil users",[tbl([["Where",function(x){return x[0]}],["Kind",function(x){return x[1]}],["Level",function(x){return x[2]},1],["Oil an hour",function(x){return m0(x[4])},1]],det)]))})}
 /* the country accounts' own oil and paper trades: the treasury trades through the president, vice president and ministers (the game records the acting official) */
@@ -144,7 +147,7 @@ function renderGov(v){
     v.appendChild(card("By official (last 30 days)",[ot.node,el("div",{class:"note",text:"Totals over the stored 30 days, whatever period is chosen above."})]))}}
 function setRange(days){var to=new Date(),from=new Date(Date.now()-days*864e5);st.to=days?to.toISOString().slice(0,10):"";st.from=days?from.toISOString().slice(0,10):"";$("f-from").value=st.from;$("f-to").value=st.to;render()}
 function stale(){window.weStale(D.generated)}
-fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["itemFlows","govFlows","govOfficials","treasury","treasuryOut","accountStatus"]);
+fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["itemFlows","govFlows","govOfficials","treasury","treasuryOut","accountStatus","accountChanges"]);
   D=d;D.transfers=D.transfers||[];D.battles=D.battles||[];stale();
   [["7 days",7],["30 days",30],["90 days",90],["All",0]].forEach(function(q){var b=el("button",{class:"chip",text:q[0]});b.onclick=function(){setRange(q[1])};$("quick").appendChild(b)});
   $("f-from").onchange=function(){st.from=this.value;render()};$("f-to").onchange=function(){st.to=this.value;render()};
