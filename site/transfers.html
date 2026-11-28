@@ -165,17 +165,6 @@ function renderItems(){
   var T=F.reduce(function(a,r){a.bu+=r[3];a.bm+=r[4];a.su+=r[6];a.sm+=r[7];return a},{bu:0,bm:0,su:0,sm:0});
   v.appendChild(kpis([[m0(T.bu),"Units bought"],[m0(T.bm),"Paid for purchases"],[m0(T.su),"Units sold"],[m0(T.sm),"Received for sales"],[m0(T.bu-T.su),"Net units bought"]]));
   if(!F.length){v.appendChild(card("No trades",[el("div",{class:"note",text:"No oil or paper market trades for these filters in this period."})]));return}
-  var by={};F.forEach(function(r){var k=r[0]+"|"+r[2],x=by[k]||(by[k]={c:r[0],item:r[2],bu:0,bm:0,bn:0,su:0,sm:0,sn:0});x.bu+=r[3];x.bm+=r[4];x.bn+=r[5];x.su+=r[6];x.sm+=r[7];x.sn+=r[8]});
-  var rows=Object.keys(by).map(function(k){return by[k]}),cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1)};
-  var nt=sortTable("item",[["Nation",function(x){return nm(x.c)},function(x){return nm(x.c).toLowerCase()}],["Item",function(x){return cap(x.item)},function(x){return x.item}],
-    ["Bought",function(x){return m0(x.bu)},function(x){return x.bu},1],["Paid",function(x){return m0(x.bm)},function(x){return x.bm},1],
-    ["Sold",function(x){return m0(x.su)},function(x){return x.su},1],["Received",function(x){return m0(x.sm)},function(x){return x.sm},1],
-    ["Net bought",function(x){return m0(x.bu-x.su)},function(x){return x.bu-x.su},1],["Trades",function(x){return x.bn+x.sn},function(x){return x.bn+x.sn},1]],
-    rows,[2,-1],function(x){st.inat=st.inat===x.c?-1:x.c;render()},function(x){return x.c===st.inat});
-  v.appendChild(card("By nation",[nt.node,el("div",{class:"note",text:"Market trades of the nation\u2019s citizens. Bought = bought by its citizens (including from each other); sold = sold to buyers of other nations. This is trade flow, not the treasury\u2019s own stock. Tap a nation to show only it; tap a column heading to sort."})]));
-  var days={};F.forEach(function(r){var x=days[r[1]]||(days[r[1]]={d:r[1],bu:0,su:0});x.bu+=r[3];x.su+=r[6]});
-  var drows=Object.keys(days).sort().reverse().map(function(k){return[days[k]]});
-  v.appendChild(card("Per day"+(st.inat>=0?": "+nm(st.inat):""),[tbl([["Date",function(r){return r[0].d}],["Bought",function(r){return m0(r[0].bu)},1],["Sold",function(r){return m0(r[0].su)},1],["Net bought",function(r){return m0(r[0].bu-r[0].su)},1]],drows)]));
   renderGov(v)}
 /* estimated oil and paper in a country account: the balance the owner reported, then the paper taken by every Country Money transfer sent and the government accounts' trades since */
 function renderTreasury(v){

@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.24.1 — 2026-11-28
+- **EA Money Transfers → Oil & paper:** removed the "By nation" and "Per day" sections.
+
 ## 2.24.0 — 2026-11-28
 - **EA Money Transfers → Account status (new tab):** every alliance country's oil an hour (bunkers, bases, pacification centers and state army headquarters) and paper a day, with the oil and paper balance left empty until an account is reported.
 - **Settings → Country account balances (new):** type the current oil and paper of each alliance country's account; saving starts that country's estimate from now.
