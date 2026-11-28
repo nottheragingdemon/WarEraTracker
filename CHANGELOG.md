@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.25.3 — 2026-11-28
+- **Oil & Paper:** fixed **Oil days left** (and the Low reserves card): the hourly oil use is now multiplied by 24, not divided, so Ireland shows about 4 days instead of 2,291.
+
 ## 2.25.2 — 2026-11-28
 - **Oil & Paper:** Account status is now the first tab and opens by default, with a **Low reserves** section at the top listing every country with under 2 days of oil or paper left.
 
