@@ -357,6 +357,67 @@ def enemies_panel(names):
             st.error(f"Couldn't save. {explain_save_error(e)} What you picked is still here; nothing was changed.")
 
 
+STOCK_PATH = "stock.json"
+
+
+def stock_panel(hosts):
+    """Current oil and paper in each alliance country's account (stock.json in the back-end repo). The numbers are read in the game and typed here; the
+    time of saving is stored with them, and the Oil & paper tab estimates the balance from there (transfers, trades, upkeep, law costs)."""
+    import base64
+    import datetime as dt
+    st.subheader("Country account balances")
+    st.caption("Type the oil and paper shown in each country's account right now (the game shows no account to the API). Leave a country empty to not track it. "
+               "Saving a changed number starts that country's estimate from now; unchanged countries keep their time. Applies from the next hourly refresh.")
+    if not _has_token():
+        st.info("Saving needs this app's GitHub token (Settings secrets). Until then the numbers can't be stored.")
+        return
+    sha, cur = None, {}
+    try:
+        got = _gh("GET", STOCK_PATH)
+        sha = got["sha"]
+        cur = json.loads(base64.b64decode(got["content"]).decode()).get("countries") or {}
+        cur = cur if isinstance(cur, dict) else {}
+    except Exception as e:   # noqa: BLE001
+        if "404" not in str(e):
+            st.warning(f"Couldn't read the balances. {explain_save_error(e)}")
+            return
+    entered = {}
+    with st.form("stock_form"):
+        for h in hosts:
+            c = cur.get(h) or {}
+            a, b, d = st.columns([2, 2, 2])
+            a.markdown(f"**{h}**" + (f"  \n<small>reported {str(c['asof'])[:16].replace('T', ' ')} UTC</small>" if c.get("asof") else ""), unsafe_allow_html=True)
+            oil = b.number_input("Oil", min_value=0, step=1, value=int(c["oil"]) if c.get("oil") is not None else None, key=f"stock_oil_{h}", placeholder="empty")
+            paper = d.number_input("Paper", min_value=0, step=1, value=int(c["paper"]) if c.get("paper") is not None else None, key=f"stock_paper_{h}", placeholder="empty")
+            entered[h] = (oil, paper)
+        go = st.form_submit_button("Save balances", type="primary")
+    if not go:
+        return
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    new, half = {}, []
+    for h, (oil, paper) in entered.items():
+        if oil is None and paper is None:
+            continue
+        if oil is None or paper is None:
+            half.append(h)
+            continue
+        old = cur.get(h) or {}
+        same = old.get("oil") == oil and old.get("paper") == paper and old.get("asof")
+        new[h] = {"asof": old["asof"] if same else now, "oil": int(oil), "paper": int(paper)}
+    if half:
+        st.error("Fill in both oil and paper (or neither) for: " + ", ".join(half) + ". Nothing was saved.")
+        return
+    try:
+        body = {"about": "Reported oil and paper in country accounts (time of report, oil, paper). The Oil & paper tab estimates the balance from here. Edited from the Streamlit Settings page.", "countries": new}
+        payload = {"message": "Settings: country account balances (from the Streamlit app)", "content": base64.b64encode((json.dumps(body, indent=2) + "\n").encode()).decode()}
+        if sha:
+            payload["sha"] = sha
+        _gh("PUT", STOCK_PATH, payload)
+        st.success("Saved. The estimate starts from these numbers at the next hourly refresh.")
+    except Exception as e:   # noqa: BLE001
+        st.error(f"Couldn't save. {explain_save_error(e)} Nothing was changed.")
+
+
 def settings():
     import base64
     st.title("⚙️ Settings")
@@ -373,6 +434,8 @@ def settings():
     for a, members in (data.get("alliances") or {}).items():
         if ents[int(a)][2] == ALLIANCE:
             hosts = sorted(ents[c][2] for c in members if ents[c][2])
+    stock_panel(hosts)
+    st.divider()
     sha, current, cur_ratio = None, {}, float(data.get("paperRatio") or 0.5)
     if _has_token():   # checked when the page opens (kept for 5 minutes), so a dead token shows before anything is edited
         kind, msg = token_status_cached()

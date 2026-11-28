@@ -3,6 +3,12 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.24.0 — 2026-11-28
+- **EA Money Transfers → Account status (new tab):** every alliance country's oil an hour (bunkers, bases, pacification centers and state army headquarters) and paper a day, with the oil and paper balance left empty until an account is reported.
+- **Settings → Country account balances (new):** type the current oil and paper of each alliance country's account; saving starts that country's estimate from now.
+- **Low-supply alert (Discord):** when an account's oil or paper is estimated to run out within 48 hours at the current use.
+- **Account cards:** oil includes state army headquarters (levels 1-4 use 1, 2, 5, 10 an hour); oil is taken at the top of each hour and paper once a day at 00:00 UTC; defensive pacts and a changed sworn enemy cost a once-off paper amount (10 x development / 10).
+
 ## 2.23.0 — 2026-11-28
 - **EA Money Transfers → Oil & paper:** new **account (estimated)** cards for Ireland and the United States: oil and paper now, worked out from the balances the owner reported (28 Nov 21:09 UTC). Every Country Money transfer the country sends, to any country, takes 0.5 x the amount in paper; oil and paper bought and sold by its government accounts are added. Bunker and base upkeep is not included. The sent transfers are listed under each card.
 
