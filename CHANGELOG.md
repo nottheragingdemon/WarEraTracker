@@ -3,6 +3,11 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.21.0 — 2026-11-28
+- **EA Money Transfers:** new **Oil & paper** tab: what each Emerald Accord nation's citizens buy on the market and sell to other nations, per nation and per day (units, money paid and received, net bought), with nation and item filters. It shows trade flow, not the treasury's own stock (the game's API does not list that). The tab names are shorter so all three fit on a phone.
+- **Player events:** an owner with no stored name shows as "unknown player …xxxxxx" instead of a raw id.
+- **Back end:** a test covers the 5 December switch to the exact rolling 7 days, and each refresh run summary shows the compressed history size against the 60 / 80 MB levels.
+
 ## 2.20.0 — 2026-11-28
 - **Efficiency:** new **Player events** tab: per player, companies destroyed or downgraded, falls in total company value and big donations to their own country (alliance and sworn enemies), with a by-player summary, kind filter and player search. The company counts are inferred from the hourly company lists.
 - **Efficiency:** the page address now holds the view (tab, damage limit, damage value, measure, country, player), so a view can be shared and survives a reload; a line under the title says which 7-day window the figures use.

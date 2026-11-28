@@ -36,7 +36,8 @@
    "statsP"
   ],
   "transfer-data.json": [
-   "donors"
+   "donors",
+   "itemFlows"
   ]
  },
  "nonEmpty": [
