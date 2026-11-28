@@ -37,7 +37,9 @@
   ],
   "transfer-data.json": [
    "donors",
-   "itemFlows"
+   "itemFlows",
+   "govFlows",
+   "govOfficials"
   ]
  },
  "nonEmpty": [

@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.22.0 — 2026-11-28
+- **EA Money Transfers → Oil & paper:** new **Country account trades** section: the oil and paper each country buys and sells through its country account, per nation and item, plus a by-official table (president, vice president, ministers) for the last 30 days. The game records the acting official as the buyer or seller, so these are read from those accounts; it cannot separate an official's own oil or paper trade from the treasury's.
+
 ## 2.21.0 — 2026-11-28
 - **EA Money Transfers:** new **Oil & paper** tab: what each Emerald Accord nation's citizens buy on the market and sell to other nations, per nation and per day (units, money paid and received, net bought), with nation and item filters. It shows trade flow, not the treasury's own stock (the game's API does not list that). The tab names are shorter so all three fit on a phone.
 - **Player events:** an owner with no stored name shows as "unknown player …xxxxxx" instead of a raw id.

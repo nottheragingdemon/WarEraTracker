@@ -174,7 +174,30 @@ function renderItems(){
   v.appendChild(card("By nation",[nt.node,el("div",{class:"note",text:"Market trades of the nation\u2019s citizens. Bought = bought by its citizens (including from each other); sold = sold to buyers of other nations. This is trade flow, not the treasury\u2019s own stock. Tap a nation to show only it; tap a column heading to sort."})]));
   var days={};F.forEach(function(r){var x=days[r[1]]||(days[r[1]]={d:r[1],bu:0,su:0});x.bu+=r[3];x.su+=r[6]});
   var drows=Object.keys(days).sort().reverse().map(function(k){return[days[k]]});
-  v.appendChild(card("Per day"+(st.inat>=0?": "+nm(st.inat):""),[tbl([["Date",function(r){return r[0].d}],["Bought",function(r){return m0(r[0].bu)},1],["Sold",function(r){return m0(r[0].su)},1],["Net bought",function(r){return m0(r[0].bu-r[0].su)},1]],drows)]))}
+  v.appendChild(card("Per day"+(st.inat>=0?": "+nm(st.inat):""),[tbl([["Date",function(r){return r[0].d}],["Bought",function(r){return m0(r[0].bu)},1],["Sold",function(r){return m0(r[0].su)},1],["Net bought",function(r){return m0(r[0].bu-r[0].su)},1]],drows)]));
+  renderGov(v)}
+/* the country accounts' own oil and paper trades: the treasury trades through the president, vice president and ministers (the game records the acting official) */
+function renderGov(v){
+  var G=(D.govFlows||[]).filter(function(r){return inRange(r[1])&&(st.inat<0||r[0]===st.inat)&&(st.iitem==="all"||r[2]===st.iitem)});
+  var O=(D.govOfficials||[]).filter(function(r){return(st.inat<0||r[0]===st.inat)&&(st.iitem==="all"||r[3]===st.iitem)});
+  if(!G.length&&!O.length){v.appendChild(card("Country account trades",[el("div",{class:"note",text:"No oil or paper trades by country accounts for these filters yet."})]));return}
+  var by={};G.forEach(function(r){var k=r[0]+"|"+r[2],x=by[k]||(by[k]={c:r[0],item:r[2],bu:0,bm:0,bn:0,su:0,sm:0,sn:0});x.bu+=r[3];x.bm+=r[4];x.bn+=r[5];x.su+=r[6];x.sm+=r[7];x.sn+=r[8]});
+  var rows=Object.keys(by).map(function(k){return by[k]}),cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1)};
+  var T=rows.reduce(function(a,x){a.bu+=x.bu;a.bm+=x.bm;a.su+=x.su;a.sm+=x.sm;return a},{bu:0,bm:0,su:0,sm:0});
+  var kids=[kpis([[m0(T.bu),"Units bought"],[m0(T.bm),"Paid"],[m0(T.su),"Units sold"],[m0(T.sm),"Received"]])];
+  if(rows.length)kids.push(sortTable("govn",[["Nation",function(x){return nm(x.c)},function(x){return nm(x.c).toLowerCase()}],["Item",function(x){return cap(x.item)},function(x){return x.item}],
+    ["Bought",function(x){return m0(x.bu)},function(x){return x.bu},1],["Paid",function(x){return m0(x.bm)},function(x){return x.bm},1],
+    ["Sold",function(x){return m0(x.su)},function(x){return x.su},1],["Received",function(x){return m0(x.sm)},function(x){return x.sm},1],
+    ["Net bought",function(x){return m0(x.bu-x.su)},function(x){return x.bu-x.su},1],["Trades",function(x){return x.bn+x.sn},function(x){return x.bn+x.sn},1]],
+    rows,[2,-1],null,null).node);
+  kids.push(el("div",{class:"note",text:"Trades made from each country account, over the period chosen above. The game records the acting official as the buyer or seller, so these are read from the president, vice president and ministers; it cannot separate an official\u2019s own oil or paper trade from the treasury\u2019s."}));
+  v.appendChild(card("Country account trades",kids));
+  if(O.length){var orow=O.map(function(r){return{c:r[0],name:r[1],role:r[2],item:r[3],bu:r[4],bm:r[5],su:r[6],sm:r[7],n:r[8],last:r[9]}});
+    var ot=sortTable("govo",[["Official",function(x){return x.name},function(x){return x.name.toLowerCase()}],["Nation",function(x){return nm(x.c)},function(x){return nm(x.c).toLowerCase()}],
+      ["Role",function(x){return x.role},function(x){return x.role.toLowerCase()}],["Item",function(x){return cap(x.item)},function(x){return x.item}],
+      ["Bought",function(x){return m0(x.bu)},function(x){return x.bu},1],["Sold",function(x){return m0(x.su)},function(x){return x.su},1],
+      ["Trades",function(x){return x.n},function(x){return x.n},1],["Last trade (UTC)",function(x){return fmtD(x.last)},function(x){return x.last}]],orow,[4,-1],null,null);
+    v.appendChild(card("By official (last 30 days)",[ot.node,el("div",{class:"note",text:"Totals over the stored 30 days, whatever period is chosen above."})]))}}
 /* citizens' donations day by day: all citizens of the selected nation (or of every nation), or one citizen picked in the table above */
 function dailyCard(cits){
   var one=st.cit>=0,days={},keep={};cits.forEach(function(r){keep[r.c+"|"+r.u]=1});
@@ -191,7 +214,7 @@ function dailyCard(cits){
   return card(title,kids)}
 function setRange(days){var to=new Date(),from=new Date(Date.now()-days*864e5);st.to=days?to.toISOString().slice(0,10):"";st.from=days?from.toISOString().slice(0,10):"";$("f-from").value=st.from;$("f-to").value=st.to;render()}
 function stale(){window.weStale(D.generated)}
-fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["donors","itemFlows"]);
+fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await weLoad(d,"transfer-data.json",["donors","itemFlows","govFlows","govOfficials"]);
   D=d;D.transfers=D.transfers||[];D.battles=D.battles||[];stale();
   [["7 days",7],["30 days",30],["90 days",90],["All",0]].forEach(function(q){var b=el("button",{class:"chip",text:q[0]});b.onclick=function(){setRange(q[1])};$("quick").appendChild(b)});
   $("f-from").onchange=function(){st.from=this.value;render()};$("f-to").onchange=function(){st.to=this.value;render()};
