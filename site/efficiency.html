@@ -35,7 +35,7 @@
 <script>
 (function(){
 "use strict";
-var D=null,st={tab:"rank",nation:-1,mu:-1,metric:null,build:"all",end:"top",minM:4,k:null,name:"",open:{},eDmg:3,eDrop:2000,eOnly:false},HIST={},HDAYS=[];
+var D=null,st={tab:"rank",nation:-1,mu:-1,metric:null,build:"all",end:"top",minM:4,kind:"all",k:null,name:"",open:{},eDmg:3,eDrop:2000,eOnly:false},HIST={},HDAYS=[];
 var WAR=0.20,ECO=0.50,MIN=5e6,TOP=100;   // build thresholds (share of skill points in the four economy skills) and the damage floor
 var $=function(i){return document.getElementById(i)};
 var el=window.weEl;
@@ -140,6 +140,31 @@ function etbl(cols,rows,empty){
     bt.onclick=function(){if(srt.i===k)srt.dir=-srt.dir;else{srt.i=k;srt.dir=c[2]?-1:1}draw()};th.appendChild(bt);h.appendChild(th)});
   t.appendChild(el("thead",null,[h]));t.appendChild(b);draw();return weCsvWrap(el("div",{class:"tw"},[t]))}
 function numIn(label,key,step,unit){var l=el("label",{text:label}),i=el("input",{type:"number",min:"0",step:String(step),value:String(st[key])});i.onchange=function(){var x=parseFloat(this.value);st[key]=isNaN(x)||x<0?0:x;render()};l.appendChild(i);if(unit)l.appendChild(document.createTextNode(" "+unit));return l}
+/* the view lives in the page address (#tab=events&min=6&k=140&m=gain&end=top&n=Ireland&name=...), so a view can be shared and survives a reload */
+function saveState(){try{var q=[];if(st.tab!=="rank")q.push("tab="+st.tab);if(st.minM!==4)q.push("min="+st.minM);if(st.k!=null&&st.k!==st.k0)q.push("k="+st.k);
+  if(st.metric&&st.metric!==st.m0)q.push("m="+st.metric);if(st.end!=="top")q.push("end="+st.end);if(st.nation>=0)q.push("n="+encodeURIComponent(nm(st.nation)));
+  if(st.name)q.push("name="+encodeURIComponent(st.name));if(st.kind!=="all")q.push("kind="+st.kind);if(st.eDmg!==3)q.push("ed="+st.eDmg);if(st.eDrop!==2000)q.push("edrop="+st.eDrop);
+  history.replaceState(null,"",location.pathname+location.search+(q.length?"#"+q.join("&"):""))}catch(e){}}
+function loadState(){try{var h=(location.hash||"").replace(/^#/,"");if(h==="enemies"){st.tab="enemies";return}h.split("&").forEach(function(kv){var i=kv.indexOf("="),k=kv.slice(0,i),v=decodeURIComponent(kv.slice(i+1)),n=parseFloat(v);
+  if(k==="tab"&&(v==="enemies"||v==="events"))st.tab=v;else if(k==="min"&&n>=1&&n<=10)st.minM=Math.round(n);else if(k==="k"&&n>=0&&n<=2000)st.k=n;else if(k==="m"&&(v==="score"||v==="gain"||v==="wealth"))st.metric=v;
+  else if(k==="end"&&(v==="top"||v==="bottom"))st.end=v;else if(k==="n")st.nationName=v;else if(k==="name")st.name=v;else if(k==="kind")st.kind=v;else if(k==="ed"&&n>0)st.eDmg=n;else if(k==="edrop"&&n>=0)st.eDrop=n}) }catch(e){}}
+var KINDS={destroyed:"Destroyed",downgraded:"Downgraded",wealth:"Company value drop",donated:"Big donation"};
+function windowNote(all){var hrs=all.some(function(p){return p.day&&String(p.day).length>10}),g=String(D.generated||"").replace("T"," ").slice(0,16);
+  return"Last 7 days to "+g+" UTC, "+(hrs?"from hourly snapshots (a rolling 168 hours).":"from end-of-day snapshots (the hourly ones need a week to build up, from 5 December).")}
+function renderEvents(){
+  var v=$("view");v.textContent="";var EV=(D.events||[]).filter(function(e){return st.kind==="all"||e[1]===st.kind}),q=st.name.trim().toLowerCase();
+  if(!(D.events||[]).length){v.appendChild(card("Player events",[el("div",{class:"note",text:"No events yet. This tab lists, per player, the companies they destroyed or downgraded, falls in their total company value, and big donations to their own country: for the alliance’s countries and the sworn enemies’. Events build up from the hourly refreshes."})]));return}
+  if(q)EV=EV.filter(function(e){return String(e[2]).toLowerCase().indexOf(q)>=0});
+  var d=EV.filter(function(e){return e[1]==="destroyed"}),lost=function(e){return Math.max(0,e[5]-e[6])};
+  v.appendChild(kpis([[EV.length,"Events","last 30 days"],[new Set(EV.map(function(e){return e[2]})).size,"Players",""],[d.reduce(function(a,e){return a+e[4]},0),"Companies destroyed",""],[big(d.reduce(function(a,e){return a+lost(e)},0)),"Value destroyed","estimated value before"]]));
+  var f=el("div",{class:"seg"});[["all","All"],["destroyed","Destroyed"],["downgraded","Downgraded"],["wealth","Value drop"],["donated","Donations"]].forEach(function(o){var b=el("button",{class:"chip",text:o[1],"aria-pressed":String(st.kind===o[0])});b.onclick=function(){st.kind=o[0];render()};f.appendChild(b)});
+  var nm_=el("input",{type:"search",placeholder:"player (type a name)",value:st.name,"aria-label":"Filter events by player"});nm_.onchange=function(){st.name=this.value;render()};
+  v.appendChild(card("Filter",[f,el("label",{class:"numin",text:"Player: "},[nm_])]));
+  var by={};EV.forEach(function(e){var o=by[e[2]]||(by[e[2]]={n:e[2],c:e[3]||"–",inc:0,co:0,lost:0,last:e[0]});o.inc++;if(e[1]==="destroyed"||e[1]==="downgraded")o.co+=e[4];if(e[1]==="destroyed"||e[1]==="downgraded")o.lost+=lost(e);if(e[0]>o.last)o.last=e[0]});
+  var P=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.lost-a.lost});
+  v.appendChild(card("By player",[etbl([["Player",function(r){return r.n}],["Country",function(r){return r.c}],["Events",function(r){return raw(String(r.inc),r.inc)},1],["Companies",function(r){return raw(String(r.co),r.co)},1],["Value lost",function(r){return raw(big(r.lost),r.lost)},1],["Last (UTC)",function(r){return r.last.slice(5,16).replace("T"," ")}]],P,"No events match.")]));
+  v.appendChild(card("Every event",[etbl([["When (UTC)",function(r){return r[0].slice(5,16).replace("T"," ")}],["What",function(r){return KINDS[r[1]]||r[1]}],["Player",function(r){return r[2]}],["Country",function(r){return r[3]||"–"}],["Count",function(r){return raw(String(r[4]),r[4])},1],["Before",function(r){return raw(big(r[5]),r[5])},1],["After",function(r){return raw(big(r[6]),r[6])},1],["Detail",function(r){return r[7]||""}]],EV,"No events match.")]));
+  v.appendChild(el("div",{class:"note",text:"Destroyed and downgraded are inferred from the company lists each hour (the game records neither): destroyed = closed, disabled or gone; downgraded = estimated value down 15% or more. Value drop = a player’s total company value down 15% or more. Donations = 5,000+ in a day to their own country (sworn enemies only)."}))}
 function renderEnemies(){
   var v=$("view"),E=D.enemy;v.textContent="";
   if(!E||!E.countries||!E.countries.length){v.appendChild(card("Sworn enemies",[el("div",{class:"note",text:"No enemy countries are set yet, or their data hasn’t been collected yet. Pick the countries on the Settings page of the Streamlit app; their players and donations are collected from the next hourly refresh."})]));return}
@@ -165,7 +190,7 @@ function renderEnemies(){
   var top=(E.donors21||[]).slice(0,25);
   v.appendChild(card("Biggest donors, last 3 weeks",[etbl([["Donor",function(d){return d[0]}],["Country",function(d){return d[1]}],["Donated",function(d){return raw(big(d[2]),d[2])},1],["Donations",function(d){return d[3]},1],["Days",function(d){return d[4]},1]],top,"No donors yet.")]))}
 function chipsOnly(){var seg=el("div",{class:"seg"});[[false,"Everyone followed"],[true,"Flagged only"]].forEach(function(o){var b=el("button",{class:"chip",text:o[1],"aria-pressed":String(st.eOnly===o[0])});b.onclick=function(){st.eOnly=o[0];render()};seg.appendChild(b)});return seg}
-function drawTabs(){var box=$("tabbar");box.textContent="";var seg=el("div",{class:"seg"});[["rank","Efficiency ranking"],["enemies","Sworn enemies"]].forEach(function(o){var b=el("button",{class:"chip",text:o[1],"aria-pressed":String(st.tab===o[0])});b.onclick=function(){st.tab=o[0];location.hash=o[0]==="enemies"?"enemies":"";render()};seg.appendChild(b)});box.appendChild(seg)}
+function drawTabs(){var box=$("tabbar");box.textContent="";var seg=el("div",{class:"seg"});[["rank","Efficiency ranking"],["enemies","Sworn enemies"],["events","Player events"]].forEach(function(o){var b=el("button",{class:"chip",text:o[1],"aria-pressed":String(st.tab===o[0])});b.onclick=function(){st.tab=o[0];render()};seg.appendChild(b)});box.appendChild(seg)}
 function mv_(p,m){return m==="score"?p.score:m==="gain"?p.perGain:p.perWealth}
 function mvl(p,m){var l=p.lw;return!l?null:m==="score"?l.score:m==="gain"?l.perGain:l.perWealth}
 /* "damage value": the wealth one million damage is counted as worth. Score = wealth gained + value x damage in millions, so
@@ -180,8 +205,8 @@ function minInput(){var lab=function(x){return x+"M"+(+x>=10?"+":"")},l=el("labe
   r.oninput=function(){o.textContent=lab(this.value)};   // the list follows when the slider is let go; the last position (10M+) keeps everyone with 10M or more
   r.onchange=function(){st.minM=Math.max(1,Math.min(10,Math.round(+this.value)||1));render()};l.appendChild(o);l.appendChild(r);return l}
 function render(){
-  drawTabs();if(st.tab==='enemies'){$("filters").style.display="none";return renderEnemies()}$("filters").style.display="";
-  var all=rows(),hist=all.some(function(p){return p.hist});if(!st.metric||(hist&&st.metric==="wealth"))st.metric=hist?"score":"wealth";if(st.k==null)st.k=kDefault(all);all.forEach(function(p){p.score=p.gain!=null?p.gain+st.k*p.dmg/1e6:null;if(p.lw)p.lw.score=p.lw.gain!=null?p.lw.gain+st.k*p.lw.dmg/1e6:null});var metric=st.metric,v=$("view");v.textContent="";MIN=Math.max(1,Math.round(st.minM)||1)*1e6;
+  drawTabs();saveState();if(st.tab==='enemies'||st.tab==='events'){$("filters").style.display="none";return st.tab==='events'?renderEvents():renderEnemies()}$("filters").style.display="";
+  var all=rows(),hist=all.some(function(p){return p.hist});if(!st.metric||(hist&&st.metric==="wealth"))st.metric=hist?"score":"wealth";st.m0=st.m0||(hist?"score":"wealth");if(st.k==null)st.k=kDefault(all);if(st.k0==null)st.k0=kDefault(all);all.forEach(function(p){p.score=p.gain!=null?p.gain+st.k*p.dmg/1e6:null;if(p.lw)p.lw.score=p.lw.gain!=null?p.lw.gain+st.k*p.lw.dmg/1e6:null});var metric=st.metric,v=$("view");v.textContent="";MIN=Math.max(1,Math.round(st.minM)||1)*1e6;
   var q=st.name.trim().toLowerCase();
   var pool=all.filter(function(p){return(st.nation<0||p.c===st.nation)&&(st.mu<0||p.mu===st.mu)&&(st.build==="all"||(p.b&&p.b.kind===st.build))&&(!q||nm(p.u).toLowerCase().indexOf(q)>=0)});
   var qual=pool.filter(function(p){return p.dmg>=MIN});
@@ -199,9 +224,9 @@ function render(){
   qual.forEach(function(p){p.prevRank=pr[p.u]==null?null:pr[p.u]});
   var all_=qual.slice().sort(function(a,b){return key(b)-key(a)});all_.forEach(function(p,i){p.rank=i+1});   // rank in the alliance (or the picked nation), best first
   var l=st.end==="bottom"?all_.filter(function(p){return key(p)>-Infinity}).slice(-TOP).reverse():all_.slice(0,TOP);
-  v.appendChild(card((st.nation<0?"Emerald Accord":nm(st.nation))+" · "+(st.end==="bottom"?"bottom ":"top ")+l.length+" of "+qual.length,[el("div",{class:"note",text:"Builds among its "+MIN/1e6+"M+ damage players: War "+mix.War+" · Hybrid "+mix.Hybrid+" · Eco "+mix.Eco}),table(l,metric)]))}
+  v.appendChild(card((st.nation<0?"Emerald Accord":nm(st.nation))+" · "+(st.end==="bottom"?"bottom ":"top ")+l.length+" of "+qual.length,[el("div",{class:"note",text:windowNote(all)}),el("div",{class:"note",text:"Builds among its "+MIN/1e6+"M+ damage players: War "+mix.War+" · Hybrid "+mix.Hybrid+" · Eco "+mix.Eco}),table(l,metric)]))}
 function stale(){window.weStale(D.generated)}
-fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await window.weLoad(d,"enemy-data.json",["enemy"]);
+fetch("data.json").then(function(r){return r.json()}).then(async function(d){window.weSchema(d);await window.weLoad(d,"enemy-data.json",["enemy","events"]);
   D=d;D.players=D.players||[];SK=D.skillOrder||[];stale();
   var PH=D.playerHist||{days:[],rows:[]};HDAYS=PH.days;PH.rows.forEach(function(r){HIST[r[0]]=[r[1],r[2]]});
   var cs={};D.players.forEach(function(p){cs[p[1]]=1});
@@ -210,7 +235,7 @@ fetch("data.json").then(function(r){return r.json()}).then(async function(d){win
     sel.textContent="";sel.appendChild(el("option",{value:"-1",text:"Any"}));
     Object.keys(ms).map(Number).sort(function(a,b){return nm(a).localeCompare(nm(b))}).forEach(function(m){sel.appendChild(el("option",{value:String(m),text:nm(m)+" ("+ms[m]+")"}))});
     st.mu=ms[keep]?keep:-1;sel.value=String(st.mu)}
-  fillMu();if((location.hash||'')==='#enemies')st.tab='enemies';
+  loadState();if(st.nationName!=null){Object.keys(cs).map(Number).forEach(function(c){if(nm(c)===st.nationName)st.nation=c});$("f-nation").value=String(st.nation)}$("f-name").value=st.name;fillMu();
   $("f-nation").onchange=function(){st.nation=+this.value;fillMu();render()};
   $("f-mu").onchange=function(){st.mu=+this.value;render()};
   $("f-name").oninput=function(){st.name=this.value;render()};

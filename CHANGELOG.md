@@ -3,6 +3,12 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.20.0 — 2026-11-28
+- **Efficiency:** new **Player events** tab: per player, companies destroyed or downgraded, falls in total company value and big donations to their own country (alliance and sworn enemies), with a by-player summary, kind filter and player search. The company counts are inferred from the hourly company lists.
+- **Efficiency:** the page address now holds the view (tab, damage limit, damage value, measure, country, player), so a view can be shared and survives a reload; a line under the title says which 7-day window the figures use.
+- **Discord:** a player who destroys three or more companies (or 5,000+ of value) in one refresh is posted once; sworn enemy players flagged for heavy damage with a big wealth drop, and donors over 5,000, are posted once a day.
+- Live page check also opens the Sworn enemies and Player events tabs.
+
 ## 2.19.2 — 2026-11-28
 - **Efficiency:** Bounty is battle money only (mercenary contracts are no longer added: they are credited to the military unit). Fixes the over-count seen for sds1.
 
