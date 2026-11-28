@@ -108,9 +108,10 @@ function renderStatus(){
   var v=$("view");v.textContent="";var A=(D.accountStatus||[]).slice().sort(function(a,b){return nm(a[0]).localeCompare(nm(b[0]))});
   if(!A.length){v.appendChild(card("Account status",[el("div",{class:"note",text:"No account readings yet. They appear after the next hourly refresh."})]));return}
   var dash=function(x){return x==null?"":m0(x)};
-  v.appendChild(card("Account status ("+A.length+" countries)",[tbl([["Nation",function(r){return nm(r[0])}],["Oil an hour",function(r){return dash(r[1])},1],["Paper a day",function(r){return dash(r[3])},1],
+  var left=function(bal,perDay){return bal==null||perDay==null?"":perDay<=0?"\u221e":(Math.max(0,bal)/perDay).toFixed(1)};   // estimated balance / use a day; empty without a balance
+  v.appendChild(card("Account status ("+A.length+" countries)",[tbl([["Nation",function(r){return nm(r[0])}],["Oil days left",function(r){return left(r[5],r[1]/24)},1],["Paper days left",function(r){return left(r[6],r[3])},1],["Oil an hour",function(r){return dash(r[1])},1],["Paper a day",function(r){return dash(r[3])},1],
     ["Oil balance (est.)",function(r){return dash(r[5])},1],["Paper balance (est.)",function(r){return dash(r[6])},1],["Balance reported (UTC)",function(r){return r[7]?fmtD(r[7]):""}]],A),
-    el("div",{class:"note",text:"Oil an hour = active bunkers, bases, pacification centers and state army headquarters. Paper a day = alliance, sworn enemy and defensive pacts, taken at 00:00 UTC. Balances are empty until a country\u2019s account is reported; the estimate then subtracts these costs, transfers and law enactments."})]));
+    el("div",{class:"note",text:"Oil an hour = active bunkers, bases, pacification centers and state army headquarters. Paper a day = alliance, sworn enemy and defensive pacts, taken at 00:00 UTC. Days left = estimated balance divided by the current use a day. Balances are empty until a country\u2019s account is reported; the estimate then subtracts these costs, transfers and law enactments."})]));
   A.forEach(function(r){var det=r[2]||[];if(!det.length)return;
     v.appendChild(card(nm(r[0])+": oil users",[tbl([["Where",function(x){return x[0]}],["Kind",function(x){return x[1]}],["Level",function(x){return x[2]},1],["Oil an hour",function(x){return m0(x[4])},1]],det)]))})}
 /* the country accounts' own oil and paper trades: the treasury trades through the president, vice president and ministers (the game records the acting official) */
