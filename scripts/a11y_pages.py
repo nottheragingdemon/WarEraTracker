@@ -9,7 +9,7 @@ name, images with no description. Install axe with: npm install axe-core (the fi
 import http.server, json, os, re, shutil, subprocess, sys, tempfile, threading
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
-PAGES = ["index.html", "company.html", "transfers.html", "efficiency.html", "status.html", "guide.html"]
+PAGES = ["index.html", "company.html", "transfers.html", "oil-paper.html", "efficiency.html", "status.html", "guide.html"]
 RULES = ["color-contrast", "button-name", "link-name", "label", "image-alt", "select-name", "aria-valid-attr-value"]
 PROBE = """<script src="axe.min.js"></script><script>window.__ax=null;
 try{localStorage.setItem("we-dev","1")}catch(e){}

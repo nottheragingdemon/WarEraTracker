@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.25.0 — 2026-11-28
+- **New app: Oil & Paper** (menu, next to EA Money Transfers). The Oil & paper and Account status tabs moved here from EA Money Transfers, which keeps Transfers and Donations.
+
 ## 2.24.1 — 2026-11-28
 - **EA Money Transfers → Oil & paper:** removed the "By nation" and "Per day" sections.
 

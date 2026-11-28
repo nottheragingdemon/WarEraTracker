@@ -11,12 +11,12 @@ class SyncTests(unittest.TestCase):
     def test_builds_both_artifacts(self):
         with tempfile.TemporaryDirectory() as out:
             info = sync.build(out)
-            want = ["battle-data.json", "company-data.json", "company.html", "data.json", "efficiency.html", "guide.html", "index.html", "status.html", "theme.css", "theme.js", "transfer-data.json", "transfers.html"]
+            want = ["battle-data.json", "company-data.json", "company.html", "data.json", "efficiency.html", "guide.html", "index.html", "oil-paper.html", "status.html", "theme.css", "theme.js", "transfer-data.json", "transfers.html"]
             if os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "enemy-data.json")):
                 want = sorted(want + ["enemy-data.json"])
             self.assertEqual(info["tracker"], want)
             self.assertEqual(info["ask"], ["ask-data.json", "battle-data.json", "company-data.json", "data.json", "index.html", "theme.css", "theme.js"])
-            for page in ("index.html", "company.html", "transfers.html", "efficiency.html", "status.html", "guide.html"):
+            for page in ("index.html", "company.html", "transfers.html", "oil-paper.html", "efficiency.html", "status.html", "guide.html"):
                 html = open(os.path.join(out, "tracker", page), encoding="utf-8").read()
                 self.assertNotIn('href="ask.html"', html)
                 self.assertIn('class="ext" data-dev>Ask WarEra', html)

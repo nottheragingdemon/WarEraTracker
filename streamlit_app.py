@@ -85,6 +85,10 @@ def status():
     show("status.html")
 
 
+def oil_paper():
+    show("oil-paper.html")
+
+
 def efficiency():
     show("efficiency.html")
 
@@ -579,6 +583,7 @@ _pages = {
     "tracker": st.Page(tracker, title="WarEra Tracker", icon="⚔️", url_path="tracker", default=True),
     "company-tax": st.Page(company_tax, title="Company tax tracker", icon="🏭", url_path="company-tax"),
     "transfers": st.Page(transfers, title="EA Money Transfers", icon="💸", url_path="transfers"),
+    "oil-paper": st.Page(oil_paper, title="Oil & Paper", icon="🛢️", url_path="oil-paper"),
     "efficiency": st.Page(efficiency, title="Player efficiency", icon="⚖️", url_path="efficiency"),
     "status": st.Page(status, title="Status", icon="🩺", url_path="status"),
     "guide": st.Page(guide, title="Guide", icon="📖", url_path="guide"),
@@ -586,7 +591,7 @@ _pages = {
     "settings": st.Page(settings, title="Settings", icon="⚙️", url_path="settings"),
 }
 _dev = _unlocked()
-SHORT = {"tracker": "Tracker", "company-tax": "Taxes", "transfers": "Transfers", "efficiency": "Efficiency",
+SHORT = {"tracker": "Tracker", "company-tax": "Taxes", "transfers": "Transfers", "oil-paper": "Oil & Paper", "efficiency": "Efficiency",
          "status": "Status", "guide": "Guide", "ask": "Ask", "settings": "Settings"}
 _shown = [(key, pg) for key, pg in _pages.items() if _dev or key not in HIDDEN]
 nav = st.navigation([pg for _, pg in _shown], position="hidden")

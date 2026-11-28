@@ -9,7 +9,7 @@ Each page is served from a temporary copy with a small probe added: it records u
 import http.server, os, re, shutil, subprocess, sys, tempfile, threading
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
-PAGES = {"index.html": "Updated ", "company.html": "Updated ", "transfers.html": "Updated ", "efficiency.html": "Updated ", "status.html": "Updated ", "guide.html": "Updated ", "ask.html": "Data updated "}
+PAGES = {"index.html": "Updated ", "company.html": "Updated ", "transfers.html": "Updated ", "oil-paper.html": "Updated ", "efficiency.html": "Updated ", "status.html": "Updated ", "guide.html": "Updated ", "ask.html": "Data updated "}
 CONTENT = {"index.html": "Selected damage", "transfers.html": "Total transferred"}
 STREAMLIT = "--streamlit" in sys.argv
 PROBE = """<script>window.__errs=[];window.addEventListener("error",function(e){__errs.push(String(e.message))});

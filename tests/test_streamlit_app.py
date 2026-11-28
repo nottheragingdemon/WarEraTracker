@@ -190,4 +190,5 @@ class PageInlining(unittest.TestCase):
         self.assertIn("window.WE_FILES=", index)
         self.assertIn('"statsP"', index.split("window.WE_FILES=", 1)[1][:200])   # the battle data is there
         self.assertIn('"donors"', page("transfers.html").split("window.WE_FILES=", 1)[1][:200])
+        self.assertIn('"itemFlows"', page("oil-paper.html"))
         self.assertNotIn("window.WE_FILES=", page("status.html"))   # pages that don't use them don't carry them
