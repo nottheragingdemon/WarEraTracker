@@ -40,6 +40,8 @@ jobs:
         env:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
         run: python3 scripts/battlecheck.py state.json --test
+      - name: Newest data files (the data branch; site/ holds a daily snapshot)
+        run: python3 scripts/fetch_data.py
       - name: Restore what was already announced
         run: |
           if git fetch -q --depth=1 origin battlecheck-state 2>/dev/null; then git show FETCH_HEAD:state.json > state.json; else echo '{}' > state.json; fi

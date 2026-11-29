@@ -36,8 +36,11 @@ The API key and webhook are GitHub secrets only. Run the Streamlit app locally w
 ## How it is split
 This repo is **public**: the pages (`site/`), the Streamlit app, the 15-minute battle check and the data files the pages read.
 The collector, the history database and its backups, the tax agreements and the statements live in the **private** repo
-`nottheragingdemon/WarEraTracker-backend`. Every hour it collects, exports and pushes `site/data.json`, `site/ask-data.json`
-and `site/company-data.json` here (the "data: …" commits); Streamlit redeploys on those pushes.
+`nottheragingdemon/WarEraTracker-backend`. Every hour it collects, exports and force-pushes the data files (`data.json`,
+`ask-data.json`, `company-data.json`, `battle-data.json`, `transfer-data.json`, `enemy-data.json`) as the **only commit of the `data` branch** here,
+so this repo's history doesn't grow by megabytes every hour. The Streamlit app reads them from that branch (refreshed every 5 minutes) and the battle
+check and the artifact refresh get them with `scripts/fetch_data.py`. Once a day the back end also commits a snapshot of the files into `site/`
+(the "data: …" commits): that copy is what the tests use and what everything falls back to if the branch can't be read.
 
 ## Data
 - `site/data.json` is the core data (about 0.7 MB); `site/battle-data.json` (per-battle stats) is loaded by the Battles page and Ask, `site/transfer-data.json` (donor lists) by the Transfers page, `site/ask-data.json` (bounty history, contracts) by Ask only, `site/company-data.json` (tracked companies, wage history) by the Company page and Ask. Pages load the parts with `weLoad()`; the Streamlit app inlines them.

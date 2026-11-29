@@ -5,7 +5,8 @@
 
 Writes OUT_DIR/tracker/ (Tracker, Company tax tracker, EA Money Transfers, Player efficiency) and OUT_DIR/ask/ (Ask WarEra as its own artifact).
 Only two things differ from site/: the Ask link in the Tracker's navigation points at the Ask artifact (shown in testing mode only),
-and the Ask artifact's navigation has just itself. Prints the artifact file lists as JSON for the publishing step.
+and the Ask artifact's navigation has just itself. Takes the data files from the `data` branch (scripts/fetch_data.py) when it can, else from the committed copies in site/.
+Prints the artifact file lists as JSON for the publishing step.
 """
 import json, os, re, shutil, sys
 
@@ -16,9 +17,18 @@ ASK_NAV = ('<nav class="apps" id="apps"><a href="index.html" aria-current="page"
            '<a href="https://we.hawtre.net/" target="_blank" rel="noopener noreferrer" class="ext">we.hawtre.net ↗</a><span class="navsec" aria-hidden="true">Games</span><a href="https://maptap.gg/" target="_blank" rel="noopener noreferrer" class="game" aria-label="Games: MapTap">MapTap ↗</a><a href="https://boreen.ie/" target="_blank" rel="noopener noreferrer" class="game" aria-label="Games: Boreen">Boreen ↗</a></nav>')
 
 
+NEWEST = {}   # file name -> text taken from the `data` branch by main(); empty (the committed copies are used) when called from the tests
+
+
 def read(name):
+    if name in NEWEST:
+        return NEWEST[name]
     with open(os.path.join(SITE, name), encoding="utf-8") as f:
         return f.read()
+
+
+def have(name):
+    return name in NEWEST or os.path.exists(os.path.join(SITE, name))
 
 
 def write(folder, name, text):
@@ -42,7 +52,7 @@ def build(out):
         raise SystemExit("ask.html: navigation not found")
     write(ask, "index.html", page)
     for name in ("theme.js", "theme.css", "data.json", "company-data.json", "battle-data.json", "transfer-data.json", "enemy-data.json"):
-        if name == "enemy-data.json" and not os.path.exists(os.path.join(SITE, name)):
+        if name == "enemy-data.json" and not have(name):
             continue   # not published yet
         write(tracker, name, read(name))
     for name in ("theme.js", "theme.css", "data.json", "ask-data.json", "company-data.json", "battle-data.json"):
@@ -54,4 +64,7 @@ def build(out):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fetch_data   # the hourly data lives on the `data` branch; site/ holds only a daily snapshot
+    NEWEST.update(fetch_data.fetch())
     print(json.dumps(build(sys.argv[1]), indent=1))

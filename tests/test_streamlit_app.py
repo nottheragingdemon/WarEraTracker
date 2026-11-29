@@ -7,6 +7,7 @@ except Exception:   # noqa: BLE001
     AppTest = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault("WE_DATA_URL", "")   # tests use the committed copies, not the network
 
 
 @unittest.skipUnless(AppTest, "needs streamlit")
@@ -127,7 +128,7 @@ class TokenStatus(unittest.TestCase):
         import io, types, urllib.error
         src = open(os.path.join(os.path.dirname(__file__), "..", "streamlit_app.py")).read()
         ns = {"st": types.SimpleNamespace(secrets={"GITHUB_TOKEN": "t"}), "REPO": "o/r", "AGREEMENTS_PATH": "a.json"}
-        exec(src[src.index("def token_status"):src.index("@st.cache_data(ttl=300")], ns)
+        exec(src[src.index("def token_status"):src.index("def token_status_cached") - len("@st.cache_data(ttl=300, show_spinner=False)\n")], ns)
         class R:
             headers = {"github-authentication-token-expiration": "2099-01-01 00:00:00 UTC"}
             def __enter__(self): return self
@@ -173,9 +174,9 @@ class PageInlining(unittest.TestCase):
     def load_page(self):
         import json, pathlib, re, types
         src = open(os.path.join(ROOT, "streamlit_app.py"), encoding="utf-8").read()
-        start = re.search(r"@st\.cache_data\(ttl=\d+\)\ndef page", src).start(); end = src.index("def show(")
+        start = src.index("# data-source helpers begin"); end = src.index("def show(")
         st = types.SimpleNamespace(cache_data=lambda **kw: (lambda f: f))
-        ns = {"st": st, "json": json, "re": re, "HERE": pathlib.Path(ROOT)}
+        ns = {"st": st, "json": json, "re": re, "os": os, "HERE": pathlib.Path(ROOT)}
         exec(src[start:end], ns)
         return ns["page"]
 
@@ -192,3 +193,36 @@ class PageInlining(unittest.TestCase):
         self.assertIn('"donors"', page("transfers.html").split("window.WE_FILES=", 1)[1][:200])
         self.assertIn('"itemFlows"', page("oil-paper.html"))
         self.assertNotIn("window.WE_FILES=", page("status.html"))   # pages that don't use them don't carry them
+
+
+class DataSource(unittest.TestCase):
+    """read_data takes the data branch's copy when it is at least as new as the committed one, else the committed copy."""
+
+    def ns(self, remote, local_generated="2026-11-29T10:00:00+00:00"):
+        import json, pathlib, re, tempfile, types
+        d = pathlib.Path(tempfile.mkdtemp()); (d / "site").mkdir()
+        (d / "site" / "data.json").write_text(json.dumps({"generated": local_generated, "src": "local"}))
+        (d / "site" / "company-data.json").write_text(json.dumps({"src": "local"}))
+        src = open(os.path.join(ROOT, "streamlit_app.py"), encoding="utf-8").read()
+        ns = {"st": types.SimpleNamespace(cache_data=lambda **kw: (lambda f: f)), "json": json, "re": re, "os": os, "HERE": d}
+        exec(src[src.index("# data-source helpers begin"):src.index("def show(")], ns)
+        ns["remote_data"] = lambda name: remote.get(name)
+        return ns
+
+    def test_newer_branch_wins_for_every_file(self):
+        ns = self.ns({"data.json": '{"generated": "2026-11-29T21:00:00+00:00", "src": "branch"}', "company-data.json": '{"src": "branch"}'})
+        self.assertIn('"branch"', ns["read_data"]("data.json"))
+        self.assertIn('"branch"', ns["read_data"]("company-data.json"))
+
+    def test_older_or_unreadable_branch_falls_back(self):
+        old = self.ns({"data.json": '{"generated": "2026-11-28T00:00:00+00:00", "src": "branch"}', "company-data.json": '{"src": "branch"}'})
+        self.assertIn('"local"', old["read_data"]("data.json"))
+        self.assertIn('"local"', old["read_data"]("company-data.json"))   # one source for every file
+        down = self.ns({})
+        self.assertIn('"local"', down["read_data"]("data.json"))
+
+    def test_file_the_branch_lacks_is_not_taken_from_an_older_copy(self):
+        ns = self.ns({"data.json": '{"generated": "2026-11-29T21:00:00+00:00"}'})
+        with self.assertRaises(FileNotFoundError):
+            ns["read_data"]("enemy-data.json")
+        self.assertIn('"local"', ns["read_data"]("company-data.json"))   # a committed file the branch doesn't list yet

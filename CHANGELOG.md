@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.28.0 — 2026-11-29
+- **Data publishing:** the hourly data files now live on a `data` branch (one force-pushed commit) instead of a new commit on `main` every hour, which added about 6 MB of history each time. The Streamlit app, the Battle check and the artifact refresh read the branch and fall back to the copies in `site/`, which the back end now refreshes once a day. Nothing changes on the pages.
+
 ## 2.27.6 — 2026-11-29
 - **Battle alerts:** when more than 15 new or ended battles are found in one check, the extra ones are no longer lost. The "already announced" marks now stop at the last battle posted, so the rest is posted at the next check (the message says how many are waiting).
 

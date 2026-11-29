@@ -1,6 +1,7 @@
 """WarEra apps: the war tracker dashboard and the Company tax tracker, each with the latest site/data.json inlined."""
 import hmac
 import json
+import os
 import re
 from pathlib import Path
 
@@ -29,10 +30,56 @@ header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stToolbar
 </style>""", unsafe_allow_html=True)
 
 
+# data-source helpers begin (the tests and scripts/streamlit_pages.py load the code from this line up to the show function)
+# The back end publishes the data files every hour as the only commit of the `data` branch (so this repo's history doesn't grow).
+# The app reads them from there, and falls back to the copies committed in site/ (a daily snapshot) when the branch can't be read.
+DATA_URL = os.environ.get("WE_DATA_URL", "https://raw.githubusercontent.com/nottheragingdemon/WarEraTracker/data/")   # "" = committed copies only
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def remote_data(name: str):
+    """site file `name` from the data branch as text, or None when it can't be read or isn't valid JSON (raw.githubusercontent.com caches ~5 minutes)."""
+    if not DATA_URL:
+        return None
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(DATA_URL + name, headers={"User-Agent": "warera-ireland-tools"}), timeout=15) as r:
+            text = r.read().decode("utf-8")
+        json.loads(text)
+        return text
+    except Exception:   # noqa: BLE001  any failure means: use the committed copy
+        return None
+
+
+def read_data(name: str) -> str:
+    """The newest copy of a data file: from the data branch when its data.json is at least as new as the committed one, else the committed copy.
+    Every file comes from the same source, so a page never mixes two publishes."""
+    local = HERE / "site" / name
+    remote = remote_data("data.json")
+    if remote is not None:
+        try:
+            newer = json.loads(remote).get("generated", "") >= json.loads((HERE / "site" / "data.json").read_text(encoding="utf-8")).get("generated", "")
+        except (OSError, ValueError, AttributeError):
+            newer = True
+        if newer:
+            text = remote_data(name)
+            if text is not None:
+                return text
+            if not local.exists():   # a file the branch doesn't have yet (enemy-data.json before it was first collected)
+                raise FileNotFoundError(name)
+    return local.read_text(encoding="utf-8")
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def data_stamp() -> str:
+    """The `generated` time of the data in use: a new publish gives fresh pages at once."""
+    return str(json.loads(read_data("data.json")).get("generated", ""))
+
+
 @st.cache_data(ttl=3600)
-def page(name: str, stamp: float = 0.0) -> str:   # stamp: the data file's modification time, so a new data commit gets fresh pages at once
+def page(name: str, stamp: str = "") -> str:   # stamp: the data's generated time, so a new publish gets fresh pages at once
     html = (HERE / "site" / name).read_text(encoding="utf-8")
-    data = (HERE / "site" / "data.json").read_text(encoding="utf-8")
+    data = read_data("data.json")
     loaded = json.loads(data)  # fail early if the file is damaged
     if name == "guide.html":   # the guide only shows the "Updated" stamp and the version check: it needn't carry the whole data file
         data = json.dumps({"schema": loaded.get("schema"), "generated": loaded.get("generated")})
@@ -48,16 +95,19 @@ def page(name: str, stamp: float = 0.0) -> str:   # stamp: the data file's modif
     for extra_name in ("ask-data.json", "company-data.json"):   # pages that load a second data file get it inlined too
         extra_fetch = 'fetch("' + extra_name + '").then(function(r){return r.json()})'
         if extra_fetch in html:
-            extra = (HERE / "site" / extra_name).read_text(encoding="utf-8")
+            extra = read_data(extra_name)
             json.loads(extra)
             html = html.replace(extra_fetch, "Promise.resolve(" + extra.replace("</", "<\\/") + ")", 1)
     # pages that load an optional part of the data with weLoad(d, "file.json", [...]) get it inlined: the page runs from a string, so it can't fetch it
     parts = {}
     for part_name in ("battle-data.json", "transfer-data.json", "enemy-data.json"):
         if 'weLoad(d,"' + part_name + '"' in html:
-            if part_name == "enemy-data.json" and not (HERE / "site" / part_name).exists():
-                continue   # not collected yet: the tab says so
-            part = (HERE / "site" / part_name).read_text(encoding="utf-8")
+            try:
+                part = read_data(part_name)
+            except FileNotFoundError:
+                if part_name == "enemy-data.json":
+                    continue   # not collected yet: the tab says so
+                raise
             json.loads(part)
             parts[part_name] = part
     if parts:
@@ -68,13 +118,13 @@ def page(name: str, stamp: float = 0.0) -> str:   # stamp: the data file's modif
 
 def show(name: str):
     try:
-        html = page(name, (HERE / "site" / "data.json").stat().st_mtime)   # our own pages and data, never user input
+        html = page(name, data_stamp())   # our own pages and data, never user input
         if hasattr(st, "iframe"):   # components.html is deprecated in newer Streamlit
             st.iframe(html, height="content")
         else:
             components.html(html, height=1600, scrolling=True)
     except FileNotFoundError:
-        st.error("site/data.json not found yet. Run the “Refresh data” workflow once.")
+        st.error("The data files were not found yet. Run the “Refresh data” workflow once.")
 
 
 def guide():
