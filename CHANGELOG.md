@@ -3,8 +3,11 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.1 — 2026-11-29
+- **Player events:** the destroy refund is 80% of the concrete invested in the company, not of its value; earlier destroyed events show no concrete (unknown).
+
 ## 2.27.0 — 2026-11-29
-- **Player events / Company page:** a **deactivated** company (disabled but still in the game) is no longer counted as destroyed: no value is lost, only income. **Destroyed** means gone from the game's list. Downgrades are now detected from the Automated Engine or Storage level falling (new columns for the level, the steel received and the AE or Storage split); a destroyed company gives concrete worth 80% of its value, so the net loss is 20%. Steel back = 80% of the upgrade cost of the removed level (AE 20 steel for level 2, doubling to 640 for level 7; Storage 10, doubling to 320).
+- **Player events / Company page:** a **deactivated** company (disabled but still in the game) is no longer counted as destroyed: no value is lost, only income. **Destroyed** means gone from the game's list. Downgrades are now detected from the Automated Engine or Storage level falling (new columns for the level, the steel received and the AE or Storage split); a destroyed company gives back 80% of the concrete invested in it (480 of 600) once its investment has been read. Steel back = 80% of the upgrade cost of the removed level (AE 20 steel for level 2, doubling to 640 for level 7; Storage 10, doubling to 320).
 
 ## 2.26.0 — 2026-11-29
 - **Oil & Paper → Account status:** new **Recent changes (14 days)** card: state armies added or removed and their headquarters activated, deactivated or changed, buildings in the regions (activated, deactivated, level, oil cost following development), defensive pacts, sworn enemy, alliance members, government type, and development (compared once a day).
