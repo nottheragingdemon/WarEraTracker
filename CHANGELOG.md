@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.6 — 2026-11-29
+- **Battle alerts:** when more than 15 new or ended battles are found in one check, the extra ones are no longer lost. The "already announced" marks now stop at the last battle posted, so the rest is posted at the next check (the message says how many are waiting).
+
 ## 2.27.5 — 2026-11-29
 - **Player events / Company page:** the rebuy cost and net-to-replace columns added in 2.27.4 are removed (not wanted).
 

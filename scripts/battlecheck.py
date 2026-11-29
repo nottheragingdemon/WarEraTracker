@@ -58,6 +58,20 @@ def fmt(x):
     return f"{x / 1e6:.1f}M" if abs(x) >= 1e6 else f"{x / 1e3:.0f}k" if abs(x) >= 1e3 else f"{x:.0f}"
 
 
+def cap_lines(new, ended, limit=MAX_LINES):
+    """Choose what one post may carry. `new` and `ended` are [(timestamp, text)], oldest first. Returns (lines, held, cap): `held` is how
+    many lines wait for the next check, and `cap` (only when some are held) gives the newest timestamp posted for each kind, or None for
+    a kind with nothing posted. The announced marks may move only that far, so a battle that didn't fit is posted next time, not lost."""
+    items = [("new", t, x) for t, x in new] + [("end", t, x) for t, x in ended]
+    if len(items) <= limit:
+        return [x for _, _, x in items], 0, None
+    shown = items[:limit]
+    cap = {"new": None, "end": None}
+    for kind, t, _ in shown:
+        cap[kind] = t   # oldest first within a kind, so the last one shown is the newest posted
+    return [x for _, _, x in shown], len(items) - limit, cap
+
+
 STALE_HOURS = float(os.environ.get("STALE_HOURS", "3"))
 
 
@@ -135,12 +149,12 @@ def main(state_path, test=False):
     def line(b):
         return f"{name('country', b['attacker'].get('country'))} vs {name('country', b['defender'].get('country'))} in {name('region', b['defender'].get('region'))}"
 
-    out = []
+    new_ev, end_ev = [], []
     last_new, last_end = state.get("battle_created"), state.get("battle_ended")
     if last_new is not None:
         for b in sorted(battles.values(), key=lambda x: x["createdAt"]):
             if b["createdAt"] > last_new:
-                out.append(f"⚔️ New battle: {line(b)} ({b['createdAt'][:16].replace('T', ' ')} UTC)\n{BATTLE_URL}{b['_id']}")
+                new_ev.append((b["createdAt"], f"⚔️ New battle: {line(b)} ({b['createdAt'][:16].replace('T', ' ')} UTC)\n{BATTLE_URL}{b['_id']}"))
     if last_end is not None:
         for b in sorted((x for x in battles.values() if x.get("endedAt")), key=lambda x: x["endedAt"]):
             if b["endedAt"] > last_end:
@@ -153,12 +167,14 @@ def main(state_path, test=False):
                 res = f"{winner} won" if winner else "no winner recorded"
                 ad, dd = b["attacker"].get("damages"), b["defender"].get("damages")
                 tail = " · ".join(x for x in (res, f"damage {fmt(ad)} vs {fmt(dd)}" if ad or dd else "") if x)
-                out.append(f"{head}: {line(b)}: {tail}\n{BATTLE_URL}{b['_id']}")
+                end_ev.append((b["endedAt"], f"{head}: {line(b)}: {tail}\n{BATTLE_URL}{b['_id']}"))
+    out, held, cap = cap_lines(new_ev, end_ev)
     if out:
-        more = len(out) - MAX_LINES
-        post("\n".join(out[:MAX_LINES]) + (f"\n…and {more} more" if more > 0 else ""))
+        post("\n".join(out) + (f"\n…{held} more in the next check" if held else ""))
     new_mark = max((b["createdAt"] for b in battles.values()), default=last_new)
     end_mark = max((b["endedAt"] for b in battles.values() if b.get("endedAt")), default=last_end)
+    if cap:   # lines were held back: the marks stop at the last battle posted, so the rest is announced next time
+        new_mark, end_mark = cap["new"] or last_new, cap["end"] or last_end
     state.update({"battle_created": max(filter(None, [last_new, new_mark]), default=None),
                   "battle_ended": max(filter(None, [last_end, end_mark]), default=None),
                   "checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})

@@ -37,3 +37,21 @@ class EmptyParts(unittest.TestCase):
             self.assertEqual(bc.empty_parts(d), ["ents", "b.json:statsP"])
             json.dump({"ents": [1]}, open(os.path.join(d, "data.json"), "w")); json.dump({"statsP": [1]}, open(os.path.join(d, "b.json"), "w"))
             self.assertEqual(bc.empty_parts(d), [])
+
+
+class CapLines(unittest.TestCase):
+    def test_everything_fits(self):
+        lines, held, cap = bc.cap_lines([("t1", "a")], [("e1", "b")], 15)
+        self.assertEqual((lines, held, cap), (["a", "b"], 0, None))
+
+    def test_overflow_is_held_back_not_lost(self):
+        new = [(f"n{i:02d}", f"new{i}") for i in range(20)]
+        ended = [("e01", "end1")]
+        lines, held, cap = bc.cap_lines(new, ended, 15)
+        self.assertEqual(len(lines), 15)
+        self.assertEqual(held, 6)
+        self.assertEqual(cap, {"new": "n14", "end": None})   # no ended battle was posted: its mark must not move
+
+    def test_marks_follow_each_kind(self):
+        lines, held, cap = bc.cap_lines([("n1", "a"), ("n2", "b")], [("e1", "c"), ("e2", "d")], 3)
+        self.assertEqual((lines, held, cap), (["a", "b", "c"], 1, {"new": "n2", "end": "e1"}))
