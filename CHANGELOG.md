@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.4 — 2026-11-29
+- **Player events / Company page:** each destroyed company now shows the concrete to buy the next one (a destroy frees a slot; the first company is free, the n-th costs 50 × n) and, per player, the net concrete to replace what was destroyed.
+
 ## 2.27.3 — 2026-11-29
 - **Oil & Paper:** battle order paper is now 20 × floor(average development ÷ 5) × the government factor from the wiki: republic +25%; federation half price for an ally’s or defensive pact country’s battle; homeland front free when defending its own regions and ×2 for attacks; other types ×1 (replaces the active-citizen rule; Ireland High 2,150, the USA about 470).
 
