@@ -99,7 +99,7 @@ function renderTreasury(v){
     var oilLine=r[14]==null?"Oil used by active bunkers, bases and pacification centers: not read yet.":"Oil used by active bunkers, bases and pacification centers: "+m0(r[13])+" since the report, now "+m0(r[14])+" an hour"+(det.length?" ("+det.map(function(x){return x[0]+" "+x[1]+" level "+x[2]+" "+m0(x[4])}).join("; ")+")":" (none active)")+".";
     kids.push(el("div",{class:"note",text:oilLine}));
     var paperLine=r[17]==null?"Recurring paper (alliance, sworn enemy, defensive pacts): not read yet.":"Recurring paper: "+m0(r[16])+" since the report, now "+m0(r[17])+" a day"+(pd.dev!=null?" (alliance "+m0(pd.alliance)+", sworn enemy "+m0(pd.enemy)+", "+pd.pactCount+" defensive pacts "+m0(pd.pacts)+(pd.factor&&pd.factor<1?"; a "+pd.gov+" pays half":"")+")":"")+"."+(r[19]?" Law enactments (new defensive pacts, a changed sworn enemy): "+m0(r[19])+" paper.":"");
-    kids.push(el("div",{class:"note",text:paperLine+" Other law costs and anything else the API does not list are not included."}));
+    kids.push(el("div",{class:"note",text:paperLine+" Battle orders the country sets cost 20 paper x the number of active citizens divided by 5 (rounded down), assumed High priority; active = connected in the last 24 hours. Other law costs and anything else the API does not list are not included."}));
     if(out.length)kids.push(tbl([["Sent (UTC)",function(o){return fmtD(o[0])}],["To",function(o){return o[2]==null?"\u2013":nm(o[2])}],["Money",function(o){return m0(o[3])},1],["Paper taken",function(o){return m0(o[4])},1]],out.slice(0,30)));
     else kids.push(el("div",{class:"note",text:"No Country Money transfers sent since the balance was reported."}));
     v.appendChild(card(nm(r[0])+" account (estimated)",kids))})}

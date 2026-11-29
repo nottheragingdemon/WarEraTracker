@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.2 — 2026-11-29
+- **Oil & Paper:** the paper estimate now takes off the cost of battle orders a country sets (assumed High priority: 20 paper × floor(active citizens ÷ 5); active = connected in the last 24 hours), shown with the other once-off costs.
+
 ## 2.27.1 — 2026-11-29
 - **Player events:** the destroy refund is 80% of the concrete invested in the company, not of its value; earlier destroyed events show no concrete (unknown).
 
