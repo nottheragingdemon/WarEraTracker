@@ -4,7 +4,7 @@ Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release �
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
 ## 2.27.3 — 2026-11-29
-- **Oil & Paper:** battle order paper is now 20 × floor(average development ÷ 5) × 1.25 for a republic; a federation pays × 0.5 for orders on battles of allies and defensive pact countries (replaces the active-citizen rule; Ireland High 2,150, the USA about 470).
+- **Oil & Paper:** battle order paper is now 20 × floor(average development ÷ 5) × the government factor from the wiki: republic +25%; federation half price for an ally’s or defensive pact country’s battle; homeland front free when defending its own regions and ×2 for attacks; other types ×1 (replaces the active-citizen rule; Ireland High 2,150, the USA about 470).
 
 ## 2.27.2 — 2026-11-29
 - **Oil & Paper:** the paper estimate now takes off the cost of battle orders a country sets (assumed High priority: 20 paper × floor(active citizens ÷ 5); active = connected in the last 24 hours), shown with the other once-off costs.
