@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.5 — 2026-11-29
+- **Player events / Company page:** the rebuy cost and net-to-replace columns added in 2.27.4 are removed (not wanted).
+
 ## 2.27.4 — 2026-11-29
 - **Player events / Company page:** each destroyed company now shows the concrete to buy the next one (a destroy frees a slot; the first company is free, the n-th costs 50 × n) and, per player, the net concrete to replace what was destroyed.
 
