@@ -173,39 +173,48 @@ AGREEMENTS_PATH = "agreements.json"
 ALLIANCE = "The Emerald Accord"
 
 
-def _gh(method, path, body=None):
-    """GitHub contents API with the GITHUB_TOKEN from the app's Secrets (a fine-grained token: this repo, Contents read and write)."""
-    import urllib.request
-    token = str(st.secrets["GITHUB_TOKEN"])
-    req = urllib.request.Request(f"https://api.github.com/repos/{st.secrets.get('GITHUB_REPO', REPO)}/contents/{path}",
-                                 data=json.dumps(body).encode() if body is not None else None, method=method,
-                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "warera-ireland-tools"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
-
-
-def _gh_actions(method, path, body=None):
-    """GitHub Actions API for the back-end repo (needs the token to have Actions: read and write)."""
-    import urllib.request
-    req = urllib.request.Request(f"https://api.github.com/repos/{st.secrets.get('GITHUB_REPO', REPO)}/actions/{path}",
-                                 data=json.dumps(body).encode() if body is not None else None, method=method,
-                                 headers={"Authorization": f"Bearer {str(st.secrets['GITHUB_TOKEN'])}", "Accept": "application/vnd.github+json",
-                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "warera-ireland-tools"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        raw = r.read().decode()
-        return json.loads(raw) if raw else {}
-
-
-def _gh_repo(method, subpath, body=None):
-    """Any GitHub REST path under the back-end repository (commits, contents at a version)."""
+def _gh_call(method, subpath, body=None):
+    """One GitHub REST call under the back-end repository, with the GITHUB_TOKEN from the app's Secrets (a fine-grained token: this repo,
+    Contents read and write, and Actions for the month-end button). Returns the parsed reply ({} when it is empty)."""
     import urllib.request
     req = urllib.request.Request(f"https://api.github.com/repos/{st.secrets.get('GITHUB_REPO', REPO)}/{subpath}",
                                  data=json.dumps(body).encode() if body is not None else None, method=method,
                                  headers={"Authorization": f"Bearer {str(st.secrets['GITHUB_TOKEN'])}", "Accept": "application/vnd.github+json",
                                           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "warera-ireland-tools"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
+        raw = r.read().decode()
+    return json.loads(raw) if raw else {}
+
+
+def _gh(method, path, body=None):
+    """The contents API: a file of the back-end repository."""
+    return _gh_call(method, f"contents/{path}", body)
+
+
+def _gh_actions(method, path, body=None):
+    """The Actions API (needs the token to have Actions: read and write)."""
+    return _gh_call(method, f"actions/{path}", body)
+
+
+def _gh_repo(method, subpath, body=None):
+    """Any other REST path under the repository (commits, contents at a version)."""
+    return _gh_call(method, subpath, body)
+
+
+def gh_read_json(path):
+    """(the parsed JSON of a file in the back-end repository, its sha); raises like _gh does (a 404 means the file doesn't exist yet)."""
+    import base64
+    got = _gh("GET", path)
+    return json.loads(base64.b64decode(got["content"]).decode()), got["sha"]
+
+
+def gh_save_json(path, body, sha, message):
+    """Save `body` as the file's new content: `sha` is the version it replaces (None for a new file)."""
+    import base64
+    payload = {"message": message, "content": base64.b64encode((json.dumps(body, indent=2) + "\n").encode()).decode()}
+    if sha:
+        payload["sha"] = sha
+    _gh("PUT", path, payload)
 
 
 def history_panel(current_sha):
@@ -372,16 +381,14 @@ ENEMIES_PATH = "enemies.json"
 
 def enemies_panel(names):
     """The sworn-enemy countries (enemies.json in the back-end repo): their players and donations are tracked for the Sworn enemies tab."""
-    import base64
     st.subheader("Sworn enemies")
     st.caption("Countries whose players (damage and wealth over 72 hours) and citizens' donations to their own country are tracked for the Sworn enemies "
                "tab of the Player efficiency page. Applies from the next hourly refresh.")
     sha, cur = None, []
     if _has_token():
         try:
-            got = _gh("GET", ENEMIES_PATH)
-            sha = got["sha"]
-            cur = list(json.loads(base64.b64decode(got["content"]).decode()).get("countries") or [])
+            file, sha = gh_read_json(ENEMIES_PATH)
+            cur = list(file.get("countries") or [])
         except Exception as e:   # noqa: BLE001
             if "404" not in str(e):
                 st.warning(f"Couldn't read the enemies list. {explain_save_error(e)}")
@@ -402,10 +409,7 @@ def enemies_panel(names):
         try:
             body = {"about": "Sworn enemies of The Emerald Accord: their players (damage and wealth over 72 hours) and citizens' donations to their own country are "
                              "tracked for the Sworn enemies tab of the Player efficiency page. Edited from the Streamlit Settings page.", "countries": picked}
-            payload = {"message": "Settings: sworn enemies (from the Streamlit app)", "content": base64.b64encode((json.dumps(body, indent=2) + "\n").encode()).decode()}
-            if sha:
-                payload["sha"] = sha
-            _gh("PUT", ENEMIES_PATH, payload)
+            gh_save_json(ENEMIES_PATH, body, sha, "Settings: sworn enemies (from the Streamlit app)")
             st.success("Saved. It applies from the next hourly refresh.")
         except Exception as e:   # noqa: BLE001
             st.error(f"Couldn't save. {explain_save_error(e)} What you picked is still here; nothing was changed.")
@@ -417,7 +421,6 @@ STOCK_PATH = "stock.json"
 def stock_panel(hosts):
     """Current oil and paper in each alliance country's account (stock.json in the back-end repo). The numbers are read in the game and typed here; the
     time of saving is stored with them, and the Oil & paper tab estimates the balance from there (transfers, trades, upkeep, law costs)."""
-    import base64
     import datetime as dt
     st.subheader("Country account balances")
     st.caption("Type the oil and paper shown in each country's account right now (the game shows no account to the API). Leave a country empty to not track it. "
@@ -427,9 +430,8 @@ def stock_panel(hosts):
         return
     sha, cur = None, {}
     try:
-        got = _gh("GET", STOCK_PATH)
-        sha = got["sha"]
-        cur = json.loads(base64.b64decode(got["content"]).decode()).get("countries") or {}
+        file, sha = gh_read_json(STOCK_PATH)
+        cur = file.get("countries") or {}
         cur = cur if isinstance(cur, dict) else {}
     except Exception as e:   # noqa: BLE001
         if "404" not in str(e):
@@ -463,17 +465,13 @@ def stock_panel(hosts):
         return
     try:
         body = {"about": "Reported oil and paper in country accounts (time of report, oil, paper). The Oil & paper tab estimates the balance from here. Edited from the Streamlit Settings page.", "countries": new}
-        payload = {"message": "Settings: country account balances (from the Streamlit app)", "content": base64.b64encode((json.dumps(body, indent=2) + "\n").encode()).decode()}
-        if sha:
-            payload["sha"] = sha
-        _gh("PUT", STOCK_PATH, payload)
+        gh_save_json(STOCK_PATH, body, sha, "Settings: country account balances (from the Streamlit app)")
         st.success("Saved. The estimate starts from these numbers at the next hourly refresh.")
     except Exception as e:   # noqa: BLE001
         st.error(f"Couldn't save. {explain_save_error(e)} Nothing was changed.")
 
 
 def settings():
-    import base64
     st.title("⚙️ Settings")
     st.subheader("Tax agreements")
     st.caption("For each host country (where the companies stand): the partner countries whose citizens' companies are covered, and which "
@@ -516,9 +514,7 @@ def settings():
         return out
     if _has_token():
         try:
-            got = _gh("GET", AGREEMENTS_PATH)
-            sha = got["sha"]
-            _file = json.loads(base64.b64decode(got["content"]).decode())
+            _file, sha = gh_read_json(AGREEMENTS_PATH)
             current = _file.get("agreements") or {}
             cur_ratio = float(_file.get("paper_ratio", 0.5))
             history_panel(sha)
@@ -600,11 +596,7 @@ def settings():
         return
     if st.button("Save agreements", type="primary"):
         try:
-            payload = {"message": "Settings: tax agreements (from the Streamlit app)",
-                       "content": base64.b64encode((json.dumps(body, indent=2) + "\n").encode()).decode()}
-            if sha:
-                payload["sha"] = sha
-            _gh("PUT", AGREEMENTS_PATH, payload)
+            gh_save_json(AGREEMENTS_PATH, body, sha, "Settings: tax agreements (from the Streamlit app)")
             st.success("Saved. The collector uses it from the next hourly refresh; the pages follow after that refresh.")
         except Exception as e:
             st.error(f"Couldn't save. {explain_save_error(e)} What you typed is still here; nothing was changed.")
