@@ -9,6 +9,9 @@ To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collect
 ## 2.27.6 — 2026-11-29
 - **Battle alerts:** when more than 15 new or ended battles are found in one check, the extra ones are no longer lost. The "already announced" marks now stop at the last battle posted, so the rest is posted at the next check (the message says how many are waiting).
 
+## 2.27.6 — 2026-12-01
+- **Oil & Paper:** a country money transfer costs 50% of the amount in paper inside the alliance and 100% to a country outside it (100 coin to the United Kingdom costs 100 paper, to the United States 50).
+
 ## 2.27.5 — 2026-11-29
 - **Player events / Company page:** the rebuy cost and net-to-replace columns added in 2.27.4 are removed (not wanted).
 
