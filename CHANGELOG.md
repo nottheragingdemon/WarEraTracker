@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.9 — 2026-12-02
+- **Oil & Paper:** the account table headings read "Oil (est.)" and "Paper (est.)" (the word "balance" is dropped).
+
 ## 2.27.8 — 2026-12-02
 - **All pages:** every table now freezes its header row and first column; the table scrolls inside its own box (up to 75% of the screen height) so both stay in view. Phones in card layout are unchanged (no header there); the plain table layout freezes too.
 
