@@ -424,7 +424,9 @@ def stock_panel(hosts):
     import datetime as dt
     st.subheader("Country account balances")
     st.caption("Type the oil and paper shown in each country's account right now (the game shows no account to the API). Leave a country empty to not track it. "
-               "Saving a changed number starts that country's estimate from now; unchanged countries keep their time. Applies from the next hourly refresh.")
+               "Saving a changed number starts that country's estimate from now; unchanged countries keep their time. Applies from the next hourly refresh. "
+               "Open sell orders: the game takes the oil or paper out of the account when the order is placed (inferred), so type the amount still on sale; "
+               "set it back to 0 when the order is filled or cancelled and read the balance again.")
     if not _has_token():
         st.info("Saving needs this app's GitHub token (Settings secrets). Until then the numbers can't be stored.")
         return
@@ -442,16 +444,20 @@ def stock_panel(hosts):
         for h in hosts:
             c = cur.get(h) or {}
             a, b, d = st.columns([2, 2, 2])
+            so, sp = st.columns(2)
             a.markdown(f"**{h}**" + (f"  \n<small>reported {str(c['asof'])[:16].replace('T', ' ')} UTC</small>" if c.get("asof") else ""), unsafe_allow_html=True)
             oil = b.number_input("Oil", min_value=0, step=1, value=int(c["oil"]) if c.get("oil") is not None else None, key=f"stock_oil_{h}", placeholder="empty")
             paper = d.number_input("Paper", min_value=0, step=1, value=int(c["paper"]) if c.get("paper") is not None else None, key=f"stock_paper_{h}", placeholder="empty")
-            entered[h] = (oil, paper)
+            osell = (c.get("open_sell") or {}) if isinstance(c.get("open_sell"), dict) else {}
+            sell_oil = so.number_input("Oil on open sell orders", min_value=0, step=1, value=int(osell.get("oil") or 0), key=f"stock_soil_{h}")
+            sell_paper = sp.number_input("Paper on open sell orders", min_value=0, step=1, value=int(osell.get("paper") or 0), key=f"stock_spaper_{h}")
+            entered[h] = (oil, paper, sell_oil, sell_paper)
         go = st.form_submit_button("Save balances", type="primary")
     if not go:
         return
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new, half = {}, []
-    for h, (oil, paper) in entered.items():
+    for h, (oil, paper, sell_oil, sell_paper) in entered.items():
         if oil is None and paper is None:
             continue
         if oil is None or paper is None:
@@ -460,6 +466,10 @@ def stock_panel(hosts):
         old = cur.get(h) or {}
         same = old.get("oil") == oil and old.get("paper") == paper and old.get("asof")
         new[h] = {"asof": old["asof"] if same else now, "oil": int(oil), "paper": int(paper)}
+        if sell_oil or sell_paper:   # held back by open market sell orders; sales after this time are filled from it
+            o = old.get("open_sell") or {}
+            unchanged = o.get("since") and int(o.get("oil") or 0) == sell_oil and int(o.get("paper") or 0) == sell_paper
+            new[h]["open_sell"] = {"oil": int(sell_oil), "paper": int(sell_paper), "since": o["since"] if unchanged and same else now}
     if half:
         st.error("Fill in both oil and paper (or neither) for: " + ", ".join(half) + ". Nothing was saved.")
         return
