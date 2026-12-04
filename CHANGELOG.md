@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.13 — 2026-12-04
+- **Company page:** the day-by-day table has two comparison columns with the game's own region tax for each day (as reported, and scaled to 100% for conquered regions), next to Owed. A dash means no game figure was stored for that day.
+
 ## 2.27.12 — 2026-12-04
 - **Company page:** the cross-check against the game's region figures shows three employee-tax figures: billed (wages × rate), the game's figure as reported, and the game's figure scaled to 100% for conquered regions, plus the workers tracked against the workers the game counts.
 
