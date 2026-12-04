@@ -426,7 +426,7 @@ def stock_panel(hosts):
     st.caption("Type the oil and paper shown in each country's account right now (the game shows no account to the API). Leave a country empty to not track it. "
                "Saving a changed number starts that country's estimate from now; unchanged countries keep their time. Applies from the next hourly refresh. "
                "Open sell orders: the game takes the oil or paper out of the account when the order is placed (inferred), so type the amount still on sale; "
-               "set it back to 0 when the order is filled or cancelled and read the balance again.")
+               "set it back to 0 when the order is filled or cancelled and read the balance again. A balance read in-game after the order was placed already has it taken out, so it is not taken off twice.")
     if not _has_token():
         st.info("Saving needs this app's GitHub token (Settings secrets). Until then the numbers can't be stored.")
         return
