@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import streamlit as st
+from stock_rules import stock_problems
 import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
@@ -452,8 +453,13 @@ def stock_panel(hosts):
             sell_oil = so.number_input("Oil on open sell orders", min_value=0, step=1, value=int(osell.get("oil") or 0), key=f"stock_soil_{h}")
             sell_paper = sp.number_input("Paper on open sell orders", min_value=0, step=1, value=int(osell.get("paper") or 0), key=f"stock_spaper_{h}")
             entered[h] = (oil, paper, sell_oil, sell_paper)
+        confirm_big = st.checkbox("Confirm large changes (a reading 10 times or more above or below the last one)", key="stock_confirm_big")
         go = st.form_submit_button("Save balances", type="primary")
     if not go:
+        return
+    problems = stock_problems(entered, cur, confirm_big)
+    if problems:
+        st.error("Nothing was saved:\n\n" + "\n".join("- " + x for x in problems))
         return
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new, half = {}, []
@@ -477,6 +483,7 @@ def stock_panel(hosts):
         body = {"about": "Reported oil and paper in country accounts (time of report, oil, paper). The Oil & paper tab estimates the balance from here. Edited from the Streamlit Settings page.", "countries": new}
         gh_save_json(STOCK_PATH, body, sha, "Settings: country account balances (from the Streamlit app)")
         st.success("Saved. The estimate starts from these numbers at the next hourly refresh.")
+        st.caption("Saved: " + "; ".join(f"{h} oil {v['oil']:,}, paper {v['paper']:,}" + (f" (on sell orders: oil {v['open_sell']['oil']:,}, paper {v['open_sell']['paper']:,})" if v.get("open_sell") else "") for h, v in new.items()))
     except Exception as e:   # noqa: BLE001
         st.error(f"Couldn't save. {explain_save_error(e)} Nothing was changed.")
 

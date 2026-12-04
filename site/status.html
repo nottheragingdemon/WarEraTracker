@@ -150,10 +150,10 @@ function render(){
   // the history database: size and growth (it is saved compressed on a branch; GitHub refuses files over 100 MB)
   (function(){var z=D.dbSize;if(!z)return;var h=z.hist||[],gr=null;
     if(h.length>=7){var d0=Date.parse(h[0][0]),d1=Date.parse(h[h.length-1][0]),days=Math.max(1,(d1-d0)/864e5);gr=(h[h.length-1][1]-h[0][1])/days}
-    var left=gr&&gr>0.05?Math.round((80-z.estState)/(gr/7)):null;
-    v.appendChild(card("History size",[kpis([[z.mb.toFixed(0)+" MB","Database","before compression"],[z.estState.toFixed(0)+" MB","Saved size, estimated","limit is 100 MB; a warning is posted at 60"],
+    var left=gr&&gr>0.05?Math.round((80-z.estState)/(gr/7)):null,leftW=gr&&gr>0.05?Math.max(0,Math.round((60-z.estState)/(gr/7))):null;
+    v.appendChild(card("History size",[kpis([[z.mb.toFixed(0)+" MB","Database","before compression"],[z.estState.toFixed(0)+" MB","Saved size, estimated","limit is 80 MB; a warning is posted at 60"],
       [gr==null?"–":(gr>=0?"+":"")+gr.toFixed(1)+" MB","Growth per day","over "+h.length+" days"]]),
-      el("div",{class:"note",text:left!=null?"At this rate the saved history reaches 80 MB in about "+left+" days.":"Growth is flat or too short a record to project."})]))})();
+      el("div",{class:"note",text:left!=null?"At this rate the saved history reaches the 60 MB warning "+(z.estState>=60?"already":"in about "+leftW+" days")+" and the 80 MB limit in about "+left+" days (a rough projection: it assumes the database compresses about 7 to 1).":"Growth is flat or too short a record to project."})]))})();
   // recent runs
   var shown=runs.filter(function(r){return st.kind==="all"||r[1]===st.kind}).slice(0,st.limit);
   var tb=el("tbody");shown.forEach(function(r){var tr=el("tr");[[when(r[0]),""],[r[1]==="full"?"Full refresh":"15-minute check",""],[Math.round(r[2])+" s","n"],[String(r[3]),"n"],[r[5]?"skipped: "+r[5]:"ok",""]].forEach(function(c,i){

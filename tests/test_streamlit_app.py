@@ -226,3 +226,20 @@ class DataSource(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             ns["read_data"]("enemy-data.json")
         self.assertIn('"local"', ns["read_data"]("company-data.json"))   # a committed file the branch doesn't list yet
+
+
+class StockRules(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("stock_rules", os.path.join(ROOT, "stock_rules.py"))
+        self.m = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.m)
+
+    def test_typos_blocked_and_large_changes_need_confirming(self):
+        cur = {"Ireland": {"oil": 5000, "paper": 40000}}
+        ok = self.m.stock_problems({"Ireland": (5200, 39000, 0, 75000)}, cur)
+        self.assertEqual(ok, [])                                           # a sell order bigger than the balance is allowed
+        self.assertEqual(len(self.m.stock_problems({"Ireland": (5000, 400000, 0, 0)}, cur)), 1)   # an extra zero: 10x
+        self.assertEqual(self.m.stock_problems({"Ireland": (5000, 400000, 0, 0)}, cur, True), [])  # confirmed
+        self.assertEqual(len(self.m.stock_problems({"Ireland": (5000, 2_000_000_000, 0, 0)}, cur, True)), 1)   # above the cap, even confirmed
+        self.assertEqual(len(self.m.stock_problems({"Ireland": (None, 100, 0, 0)}, cur)), 1)      # half filled
+        self.assertEqual(self.m.stock_problems({"Chile": (100, 200, 0, 0)}, {"Chile": {"oil": 20, "paper": 30}}), [])   # tiny stocks swing freely

@@ -3,6 +3,11 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.17 — 2026-12-04
+- **Settings:** saved balances are checked first. An oil or paper figure above 1,000,000,000, or a reading 10 times or more above or below the last one, is refused (a tick box confirms a real large change; open sell orders may exceed the balance). After saving, the stored values are shown back.
+- **Oil & Paper:** a "Battle orders paid, by day" table (orders and paper per country per day, last 30 days).
+- **Status:** the size forecast also gives the days to the 60 MB warning, and the limit reads 80 MB.
+
 ## 2.27.16 — 2026-12-04
 - **Oil & Paper:** each account card lists, for every new balance reading, the estimate made just before it, the reading and the error for oil and paper (recorded from 4 Dec 2026), so the real accuracy and the oil upkeep drift can be seen.
 

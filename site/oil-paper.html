@@ -92,6 +92,9 @@ function renderItems(){
 /* estimated oil and paper in a country account: the balance the owner reported, then the paper taken by every Country Money transfer sent and the government accounts' trades since */
 function renderTreasury(v){
   var T=(D.treasury||[]).filter(function(r){return st.inat<0||r[0]===st.inat});
+  var OS=(D.orderSpend||[]).filter(function(x){return st.inat<0||x[1]===st.inat});   /* paper paid for battle orders, by day and country */
+  if(OS.length)v.appendChild(card("Battle orders paid, by day",[tbl([["Day (UTC)",function(x){return x[0]}],["Country",function(x){return nm(x[1])}],["Orders",function(x){return m0(x[2])},1],["Paper",function(x){return m0(x[3])},1]],OS.slice(0,60)),
+    el("div",{class:"note",text:"Paper the country accounts paid for battle orders (assumed High priority). Counted from each country\u2019s balance reading; orders in other countries\u2019 battles only from the start mark shown on each account card. Last 30 days, 60 rows."})]));
   T.forEach(function(r){
     var out=(D.treasuryOut||[]).filter(function(o){return o[1]===r[0]}),det=r[15]||[],pd=r[18]||{};
     var ageH=(Date.now()-new Date(r[1]).getTime())/36e5,stale=ageH>48;   /* the estimate drifts: flag a reading older than two days */
