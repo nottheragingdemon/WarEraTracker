@@ -3,6 +3,11 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.14 — 2026-12-04
+- **Company page:** a new table, "The game's own figures for the region, by day": the game's companies, employees and tax per hour for conquered regions (last reading of each UTC day, stored from 4 Dec 2026) beside the tracked companies and workers and the difference.
+- **Status page:** checks for the battle-order stage (active battles read, orders seen in 24 h) and for the 15-minute check's last delivery of orders.
+- **Oil & Paper:** each account card says orders in other countries' battles are charged only when first seen after the stage's start mark.
+
 ## 2.27.13 — 2026-12-04
 - **Company page:** the day-by-day table has two comparison columns with the game's own region tax for each day (as reported, and scaled to 100% for conquered regions), next to Owed. A dash means no game figure was stored for that day.
 

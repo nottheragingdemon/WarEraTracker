@@ -219,6 +219,12 @@ function render(){
       (M.legacy&&(M.anyConq||rn)?" Before 27 Nov 2026 the tracker stored pay per country only, so for those days "+(rn?rn+"’s part and ":"")+"the core-country share are estimated from today’s split of the pay.":"")+
       (!M.exact?" Some of this region’s history is estimated: it was stored per country, so "+rn+"’s part is its current share of the pay in "+hn+"’s regions with the same original country"+(M.regFrom?" (exact per-region records start "+fmtD(new Date(M.regFrom).toISOString())+" UTC)":"")+".":"")))}
   v.appendChild(c4);
+  /* the game's own counts and tax for conquered regions, by day, beside what is tracked (last reading of each UTC day) */
+  var RD=D.regionDaily||{},rdRows=dm.map(function(x){var q=RD[x.day]||{},c=0,e=0,t=0,any=false;M.regs.forEach(function(g){var a=q[g.id];if(a){any=true;c+=a[0];e+=a[1];t+=a[2]+a[3]}});
+    return any?{day:x.day,gc:c,ge:e,gt:t,tc:x.n,tw:x.w}:null}).filter(Boolean);
+  if(rdRows.length){var c5=card("The game’s own figures for the region, by day",[tbl([["Day (UTC)",function(r){return r.day}],["Game: companies",function(r){return m0(r.gc)},1],["Game: employees",function(r){return m0(r.ge)},1],["Game: tax /h",function(r){return m4(r.gt)},1],
+      ["Tracked: companies (avg)",function(r){return m1(r.tc)},1],["Tracked: workers (avg)",function(r){return m1(r.tw)},1],["Workers, tracked minus game",function(r){return m1(r.tw-r.ge)},1]],rdRows),
+      note("The game’s counts and tax per hour are its last reading of each UTC day for conquered regions (all owners, tax after the share handed to the original country). Tracked figures are this page’s averages for the companies picked above, so a source filter will show fewer than the game counts. Stored from 4 Dec 2026.")]);v.appendChild(c5)}
   /* 5: month bill */
   v.appendChild(card("This month’s bill: "+monthName(mk),[tbl([["Item",function(r){return r[0]}],["Amount",function(r){return r[1]},1]],[
     ["Employee tax so far",m2(dm.reduce(function(s,x){return s+x.tax},0))],["Manager tax so far",m2(dm.reduce(function(s,x){return s+x.mt},0))],["Total owed so far (tracked)",m2(owedM)]].concat(M.anyConq?[["Passed to core countries so far",m2(dm.reduce(function(s,x){return s+x.ps},0))],[hn+" keeps so far",m2(owedM-dm.reduce(function(s,x){return s+x.ps},0))]]:[]).concat([["Hours tracked / in month",num(hM,1)+" / "+m0(hAll)],["Estimated for the full month",m2(est)],["Payment due",nextMonthFirst(mk)]])),

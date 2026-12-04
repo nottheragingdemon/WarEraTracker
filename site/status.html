@@ -53,6 +53,9 @@ function render(){
     add(page!=null&&page<=3,page!=null&&page<=6,"Paper price "+(D.paperPrice!=null?D.paperPrice.toFixed(4):"unknown")+(page!=null?", read "+(page<1?Math.max(1,Math.round(page*60))+" min":Math.round(page)+" h")+" ago":""));}
   add(lf&&!lf[5],lf&&lf[5],lf?(lf[5]?"Last full refresh skipped: "+lf[5]+" (API errors)":"Last full refresh collected every stage"):"No full refresh recorded yet");
   if(full.length){var fails=full.slice(0,6).filter(function(r){return r[5]}).length;add(!fails,fails<=1,fails+" of the last "+Math.min(6,full.length)+" full refreshes skipped a stage"+(fails?" (the Last 7 days card shows the week)":""))}
+  if(S.orders){var O=S.orders,ca=O.checkAt?hrs(O.checkAt):null;
+    add(O.battles>0,false,"Battle orders: "+O.battles+" active battles read in the last 3 h, "+O.seen24h+" country orders first seen in 24 h"+(O.battles>0?"":" — the order stage may have stopped"));
+    if(O.checkAt)add(ca<=3,ca<=12,"15-minute check last supplied orders "+ago(O.checkAt)+" ("+O.checkOrders+" battles)"+(ca<=3?"":" — it may have stopped"))}
   add(hrs(backupIso)<=8*24,hrs(backupIso)<=15*24,S.lastBackup?"Newest database backup: "+S.lastBackup:"No database backup yet");
   add(hrs(S.digestAt)<=8*24,!S.digestAt||hrs(S.digestAt)<=15*24,S.digestAt?"Weekly digest last sent "+when(S.digestAt):"Weekly digest not sent yet (Mondays 08:23 UTC)");
   add(true,true,"Gateway: "+(S.gateway?"on (warerastats.io first, official API as fallback)":"off — official API only"));
