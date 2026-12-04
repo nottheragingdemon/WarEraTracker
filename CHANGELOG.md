@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.16 — 2026-12-04
+- **Oil & Paper:** each account card lists, for every new balance reading, the estimate made just before it, the reading and the error for oil and paper (recorded from 4 Dec 2026), so the real accuracy and the oil upkeep drift can be seen.
+
 ## 2.27.15 — 2026-12-04
 - **Status page:** the 15-minute check line counts orders, not battles.
 
