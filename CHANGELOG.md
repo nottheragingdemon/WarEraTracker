@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.12 — 2026-12-04
+- **Company page:** the cross-check against the game's region figures shows three employee-tax figures: billed (wages × rate), the game's figure as reported, and the game's figure scaled to 100% for conquered regions, plus the workers tracked against the workers the game counts.
+
 ## 2.27.11 — 2026-12-04
 - **Oil & Paper:** each account card lists the paper charged since the balance was reported (battle orders with the battle, side and region, and other costs), and shows the reading's age, with a warning over 2 days. The account status table has a "Reading age" column.
 - **Battle check:** every 15 minutes it also records the country orders in all active battles (state.json), so the back end sees orders set and removed between its hourly runs.
