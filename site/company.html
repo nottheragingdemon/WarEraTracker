@@ -142,6 +142,21 @@ function calc(){
 /* the game's own region tax for a day (taxHist: hourly employee + manager rate x hours), for the regions picked, scaled by the worker share */
 function gameDay(M,day,full){var x=((D.taxHist||{}).days||{})[day];if(!x||!x.r)return null;var s=0,any=false;
   M.regs.forEach(function(g){var v=x.r[g.id];if(v==null)return;any=true;s+=v*g.si*(full&&g.conq?1/(1-M.pct/100):1)});return any?s:null}
+/* billed tax against the game's own figure (scaled to 100%) per day: two lines over the month's days that have both */
+function compareChart(dm,M){
+  var pts=dm.map(function(x){var g=gameDay(M,x.day,true);return g==null?null:{d:x.day,b:x.o,g:g}}).filter(Boolean);
+  if(pts.length<2)return null;
+  var W=640,H=200,L=44,R=10,T=10,B=24,mx=Math.max.apply(null,pts.map(function(p){return Math.max(p.b,p.g)}).concat([1])),ns="http://www.w3.org/2000/svg";
+  var X=function(i){return L+(W-L-R)*i/(pts.length-1)},Y=function(v){return T+(H-T-B)*(1-v/mx)};
+  var mk=function(n,a){var e=document.createElementNS(ns,n);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k])});return e};
+  var svg=mk("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Billed tax and the game's own figure per day, "+pts[0].d+" to "+pts[pts.length-1].d,style:"width:100%;height:auto;max-width:"+W+"px"});
+  [0,0.5,1].forEach(function(f){var y=Y(mx*f);svg.appendChild(mk("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"var(--border)","stroke-width":1}));
+    var t=mk("text",{x:L-4,y:y+4,"text-anchor":"end","font-size":10,fill:"var(--muted)"});t.textContent=m0(mx*f);svg.appendChild(t)});
+  [["b","var(--accent)",""],["g","var(--warn)","5 3"]].forEach(function(sr){svg.appendChild(mk("polyline",{points:pts.map(function(p,i){return X(i).toFixed(1)+","+Y(p[sr[0]]).toFixed(1)}).join(" "),fill:"none",stroke:sr[1],"stroke-width":2,"stroke-dasharray":sr[2]}))});
+  [0,pts.length-1].forEach(function(i){var t=mk("text",{x:X(i),y:H-6,"text-anchor":i?"end":"start","font-size":10,fill:"var(--muted)"});t.textContent=pts[i].d;svg.appendChild(t)});
+  var last=pts[pts.length-1];
+  return card("Billed against the game’s own figure, by day",[svg,
+    el("div",{class:"note",text:"Solid green line: owed (wages × tax rate). Dashed amber line: the game’s own tax for the region, scaled to 100% for conquered regions. Latest day "+last.d+": owed "+m2(last.b)+", game "+m2(last.g)+" ("+(last.g?m1(100*last.b/last.g)+"% of the game’s figure":"no game figure")+"). Days without a stored game figure are left out; the latest day may be partial."})])}
 function owedChart(dm,title){
   var card=card0(title),mx=Math.max.apply(null,dm.map(function(x){return x.o}).concat([0]))||1,ch=el("div",{class:"chart"});
   ["0","50%","calc(100% - 1px)"].forEach(function(t){var g=el("div",{class:"gl"});g.style.top=t;ch.appendChild(g)});
@@ -222,6 +237,7 @@ function render(){
   /* the game's own counts and tax for conquered regions, by day, beside what is tracked (last reading of each UTC day) */
   var RD=D.regionDaily||{},rdRows=dm.map(function(x){var q=RD[x.day]||{},c=0,e=0,t=0,any=false;M.regs.forEach(function(g){var a=q[g.id];if(a){any=true;c+=a[0];e+=a[1];t+=a[2]+a[3]}});
     return any?{day:x.day,gc:c,ge:e,gt:t,tc:x.n,tw:x.w}:null}).filter(Boolean);
+  var cc=compareChart(dm,M);if(cc)v.appendChild(cc);
   if(rdRows.length){var c5=card("The game’s own figures for the region, by day",[tbl([["Day (UTC)",function(r){return r.day}],["Game: companies",function(r){return m0(r.gc)},1],["Game: employees",function(r){return m0(r.ge)},1],["Game: tax /h",function(r){return m4(r.gt)},1],
       ["Tracked: companies (avg)",function(r){return m1(r.tc)},1],["Tracked: workers (avg)",function(r){return m1(r.tw)},1],["Workers, tracked minus game",function(r){return m1(r.tw-r.ge)},1]],rdRows),
       note("The game’s counts and tax per hour are its last reading of each UTC day for conquered regions (all owners, tax after the share handed to the original country). Tracked figures are this page’s averages for the companies picked above, so a source filter will show fewer than the game counts. Stored from 4 Dec 2026.")]);v.appendChild(c5)}

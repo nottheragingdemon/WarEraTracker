@@ -3,6 +3,12 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.18 — 2026-12-04
+- **Guide:** a new "Oil & paper accounts" section and updates to the company and status sections for the order collection, accuracy table, game-figure columns and checks.
+- **Docs:** `docs/methodology/orders-and-balance.md` sets out the order cost, the balance estimate and the Northern Ireland tax comparison.
+- **Settings / Oil & Paper:** a country's balance can be marked "does not change"; it is then never called old (page, alert and digest).
+- **Company page:** a chart of owed tax against the game's own figure per day.
+
 ## 2.27.17 — 2026-12-04
 - **Settings:** saved balances are checked first. An oil or paper figure above 1,000,000,000, or a reading 10 times or more above or below the last one, is refused (a tick box confirms a real large change; open sell orders may exceed the balance). After saving, the stored values are shown back.
 - **Oil & Paper:** a "Battle orders paid, by day" table (orders and paper per country per day, last 30 days).

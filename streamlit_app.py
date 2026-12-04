@@ -440,7 +440,7 @@ def stock_panel(hosts):
         if "404" not in str(e):
             st.warning(f"Couldn't read the balances. {explain_save_error(e)}")
             return
-    entered = {}
+    entered, static = {}, {}
     with st.form("stock_form"):
         for h in hosts:
             c = cur.get(h) or {}
@@ -452,6 +452,7 @@ def stock_panel(hosts):
             osell = (c.get("open_sell") or {}) if isinstance(c.get("open_sell"), dict) else {}
             sell_oil = so.number_input("Oil on open sell orders", min_value=0, step=1, value=int(osell.get("oil") or 0), key=f"stock_soil_{h}")
             sell_paper = sp.number_input("Paper on open sell orders", min_value=0, step=1, value=int(osell.get("paper") or 0), key=f"stock_spaper_{h}")
+            static[h] = st.checkbox("Balance does not change (don't call this reading old)", value=bool(c.get("static")), key=f"stock_static_{h}")
             entered[h] = (oil, paper, sell_oil, sell_paper)
         confirm_big = st.checkbox("Confirm large changes (a reading 10 times or more above or below the last one)", key="stock_confirm_big")
         go = st.form_submit_button("Save balances", type="primary")
@@ -472,6 +473,8 @@ def stock_panel(hosts):
         old = cur.get(h) or {}
         same = old.get("oil") == oil and old.get("paper") == paper and old.get("asof")
         new[h] = {"asof": old["asof"] if same else now, "oil": int(oil), "paper": int(paper)}
+        if static.get(h):
+            new[h]["static"] = True
         if sell_oil or sell_paper:   # held back by open market sell orders; sales after this time are filled from it
             o = old.get("open_sell") or {}
             unchanged = o.get("since") and int(o.get("oil") or 0) == sell_oil and int(o.get("paper") or 0) == sell_paper
