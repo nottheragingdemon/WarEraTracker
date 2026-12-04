@@ -55,3 +55,17 @@ class CapLines(unittest.TestCase):
     def test_marks_follow_each_kind(self):
         lines, held, cap = bc.cap_lines([("n1", "a"), ("n2", "b")], [("e1", "c"), ("e2", "d")], 3)
         self.assertEqual((lines, held, cap), (["a", "b", "c"], 1, {"new": "n2", "end": "e1"}))
+
+
+class OrderSnapshot(unittest.TestCase):
+    def test_keeps_first_seen_and_drops_ended_battles(self):
+        from scripts.battlecheck import order_snapshot
+        b = lambda i, orders: {"_id": i, "type": "war", "attacker": {"country": "cl", "countryOrders": []},
+                               "defender": {"country": "ie", "region": "r1", "countryOrders": orders}}
+        o1, bs1 = order_snapshot([b("b1", ["ie"]), b("b2", [])], None, "T1")
+        self.assertEqual(o1, {"b1|defender|ie": "T1"})                   # a battle without orders is not kept
+        self.assertEqual(bs1, {"b1": ["war", "cl", "ie", "r1"]})
+        o2, bs2 = order_snapshot([b("b1", ["ie", "us"])], o1, "T2")
+        self.assertEqual(o2, {"b1|defender|ie": "T1", "b1|defender|us": "T2"})   # first seen kept, new order stamped
+        o3, _ = order_snapshot([], o2, "T3")
+        self.assertEqual(o3, {})                                          # the battle ended: gone

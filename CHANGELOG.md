@@ -3,6 +3,10 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.11 — 2026-12-04
+- **Oil & Paper:** each account card lists the paper charged since the balance was reported (battle orders with the battle, side and region, and other costs), and shows the reading's age, with a warning over 2 days. The account status table has a "Reading age" column.
+- **Battle check:** every 15 minutes it also records the country orders in all active battles (state.json), so the back end sees orders set and removed between its hourly runs.
+
 ## 2.27.10 — 2026-12-02
 - **Oil & Paper / Settings:** open market sell orders. Settings has "Oil / Paper on open sell orders" for each country; that stock is taken off the estimate at once (the game takes it out of the account when the order is placed, inferred), and sales filled after it was entered are not taken off again. The account card shows what is held back.
 

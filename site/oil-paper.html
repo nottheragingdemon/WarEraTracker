@@ -94,7 +94,8 @@ function renderTreasury(v){
   var T=(D.treasury||[]).filter(function(r){return st.inat<0||r[0]===st.inat});
   T.forEach(function(r){
     var out=(D.treasuryOut||[]).filter(function(o){return o[1]===r[0]}),det=r[15]||[],pd=r[18]||{};
-    var kids=[kpis([[m0(r[12]),"Oil now (est.)"],[m0(r[11]),"Paper now (est.)"]]),
+    var ageH=(Date.now()-new Date(r[1]).getTime())/36e5,stale=ageH>48;   /* the estimate drifts: flag a reading older than two days */
+    var kids=[kpis([[m0(r[12]),"Oil now (est.)"],[m0(r[11]),"Paper now (est.)"],[stale?(ageH/24).toFixed(1)+" days":Math.max(0,Math.round(ageH))+" h",stale?"Reading age \u26a0 send a new reading":"Reading age"]]),
       el("div",{class:"note",text:"Reported "+fmtD(r[1])+" UTC: oil "+m0(r[2])+", paper "+m0(r[3])+". Since then: money sent "+m0(r[4])+" in "+r[5]+" transfers, which takes "+m0(r[6])+" paper; paper bought "+m0(r[7])+", sold "+m0(r[8])+"; oil bought "+m0(r[9])+", sold "+m0(r[10])+" (government accounts)."})];
     var oilLine=r[14]==null?"Oil used by active bunkers, bases and pacification centers: not read yet.":"Oil used by active bunkers, bases and pacification centers: "+m0(r[13])+" since the report, now "+m0(r[14])+" an hour"+(det.length?" ("+det.map(function(x){return x[0]+" "+x[1]+" level "+x[2]+" "+m0(x[4])}).join("; ")+")":" (none active)")+".";
     kids.push(el("div",{class:"note",text:oilLine}));
@@ -103,6 +104,8 @@ function renderTreasury(v){
     var hold=r[21]||[];if(hold[0]||hold[1])kids.push(el("div",{class:"note",text:"Held back by open sell orders (set in Settings): "+m0(hold[0])+" paper, "+m0(hold[1])+" oil. The game takes it out of the account when the order is placed, so it is already taken off the estimate; sales filled after it was entered are not taken off again."}));
     if(out.length)kids.push(tbl([["Sent (UTC)",function(o){return fmtD(o[0])}],["To",function(o){return o[2]==null?"\u2013":nm(o[2])}],["Money",function(o){return m0(o[3])},1],["Paper taken",function(o){return m0(o[4])},1]],out.slice(0,30)));
     else kids.push(el("div",{class:"note",text:"No Country Money transfers sent since the balance was reported."}));
+    var chg=(r[20]||[]).filter(function(x){return x[1]});   /* paper charged since the report: battle orders (with the battle) and other law costs */
+    if(chg.length)kids.push(tbl([["When (UTC)",function(x){return fmtD(x[0])}],["Charge",function(x){return x[1]}],["Battle",function(x){return x[3]?(x[5]!=null&&x[6]!=null?nm(x[5])+" vs "+nm(x[6]):"")+(x[7]!=null?" in "+nm(x[7]):"")+" ("+x[4]+", \u2026"+String(x[3]).slice(-6)+")":"\u2013"}],["Paper",function(x){return m0(x[2])},1]],chg.slice(0,40)));
     v.appendChild(card(nm(r[0])+" account (estimated)",kids))})}
 /* account status: the oil an hour and paper a day each alliance country's account pays; the balance is shown only where one was reported (the others are empty for now) */
 function renderStatus(){
@@ -117,7 +120,7 @@ function renderStatus(){
   v.appendChild(card("Low reserves (under 2 days)",low.length?[tbl([["Nation",function(x){return nm(x[0])}],["Item",function(x){return x[1]}],["Days left",function(x){return x[2].toFixed(1)},1],["Balance (est.)",function(x){return m0(x[3])},1]],low)]
     :[el("div",{class:"note",text:"No country has less than 2 days of oil or paper left."})]));
   v.appendChild(card("Account status ("+A.length+" countries)",[tbl([["Nation",function(r){return nm(r[0])}],["Oil days left",function(r){return left(r[5],r[1]*24)},1],["Paper days left",function(r){return left(r[6],r[3])},1],["Oil an hour",function(r){return dash(r[1])},1],["Paper a day",function(r){return dash(r[3])},1],
-    ["Oil (est.)",function(r){return dash(r[5])},1],["Paper (est.)",function(r){return dash(r[6])},1],["Balance reported (UTC)",function(r){return r[7]?fmtD(r[7]):""}]],A),
+    ["Oil (est.)",function(r){return dash(r[5])},1],["Paper (est.)",function(r){return dash(r[6])},1],["Balance reported (UTC)",function(r){return r[7]?fmtD(r[7]):""}],["Reading age",function(r){if(!r[7])return "";var h=(Date.now()-new Date(r[7]).getTime())/36e5;return h>48?(h/24).toFixed(1)+" days \u26a0":Math.max(0,Math.round(h))+" h"}]],A),
     el("div",{class:"note",text:"Oil an hour = active bunkers, bases, pacification centers and state army headquarters. Paper a day = alliance, sworn enemy and defensive pacts (halved for a federation), taken at 00:00 UTC. Days left = estimated balance divided by the current use a day. Balances are empty until a country\u2019s account is reported; the estimate then subtracts these costs, transfers and law enactments."})]));
   var CH=(D.accountChanges||[]).slice();
   v.appendChild(card("Recent changes (14 days)",CH.length?[tbl([["When (UTC)",function(x){return fmtD(x[0])}],["Nation",function(x){return nm(x[1])}],["Change",function(x){return x[2]}],["Detail",function(x){return x[3]}]],CH)]

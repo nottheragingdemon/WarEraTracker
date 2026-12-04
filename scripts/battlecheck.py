@@ -72,6 +72,23 @@ def cap_lines(new, ended, limit=MAX_LINES):
     return [x for _, _, x in shown], len(items) - limit, cap
 
 
+def order_snapshot(active, prev=None, now=None):
+    """Country orders in every active battle, for the back end's paper costs: ({"battle|side|country": first seen}, {battle: [type, attacker,
+    defender, region]}). A first-seen time seen before is kept; battles that are no longer active drop out. The 15-minute check sees orders that
+    are set and removed between two hourly collector runs."""
+    prev, now = prev or {}, now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    orders, battles = {}, {}
+    for b in active:
+        a, d = b["attacker"], b["defender"]
+        for side, s in (("attacker", a), ("defender", d)):
+            for eid in s.get("countryOrders") or []:
+                eid = eid if isinstance(eid, str) else eid.get("_id") or json.dumps(eid)
+                key = f"{b['_id']}|{side}|{eid}"
+                orders[key] = prev.get(key, now)
+                battles[b["_id"]] = [b.get("type"), a.get("country"), d.get("country"), d.get("region")]
+    return orders, battles
+
+
 STALE_HOURS = float(os.environ.get("STALE_HOURS", "3"))
 
 
@@ -175,6 +192,10 @@ def main(state_path, test=False):
     end_mark = max((b["endedAt"] for b in battles.values() if b.get("endedAt")), default=last_end)
     if cap:   # lines were held back: the marks stop at the last battle posted, so the rest is announced next time
         new_mark, end_mark = cap["new"] or last_new, cap["end"] or last_end
+    try:   # orders in every active battle (one call); a failure here must not stop the battle alerts
+        state["orders"], state["order_battles"] = order_snapshot(list(pages("battle.getBattles", isActive=True, limit=100)), state.get("orders"))
+    except Exception as e:
+        print(f"could not read orders: {e}")
     state.update({"battle_created": max(filter(None, [last_new, new_mark]), default=None),
                   "battle_ended": max(filter(None, [last_end, end_mark]), default=None),
                   "checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
