@@ -425,7 +425,7 @@ def stock_panel(hosts):
     import datetime as dt
     st.subheader("Country account balances")
     st.caption("Type the oil and paper shown in each country's account right now (the game shows no account to the API). Leave a country empty to not track it. "
-               "Saving a changed number starts that country's estimate from now; unchanged countries keep their time. Applies from the next hourly refresh. "
+               "Saving a changed number starts that item's estimate from now (oil and paper have their own reading times); unchanged numbers keep their time. Applies from the next hourly refresh. "
                "Open sell orders: the game takes the oil or paper out of the account when the order is placed (inferred), so type the amount still on sale; "
                "set it back to 0 when the order is filled or cancelled and read the balance again. A balance read in-game after the order was placed already has it taken out, so it is not taken off twice.")
     if not _has_token():
@@ -446,7 +446,7 @@ def stock_panel(hosts):
             c = cur.get(h) or {}
             a, b, d = st.columns([2, 2, 2])
             so, sp = st.columns(2)
-            a.markdown(f"**{h}**" + (f"  \n<small>reported {str(c['asof'])[:16].replace('T', ' ')} UTC</small>" if c.get("asof") else ""), unsafe_allow_html=True)
+            a.markdown(f"**{h}**" + (f"  \n<small>oil read {str(c.get('oil_asof') or c['asof'])[:16].replace('T', ' ')}, paper read {str(c.get('paper_asof') or c['asof'])[:16].replace('T', ' ')} UTC</small>" if c.get("asof") else ""), unsafe_allow_html=True)
             oil = b.number_input("Oil", min_value=0, step=1, value=int(c["oil"]) if c.get("oil") is not None else None, key=f"stock_oil_{h}", placeholder="empty")
             paper = d.number_input("Paper", min_value=0, step=1, value=int(c["paper"]) if c.get("paper") is not None else None, key=f"stock_paper_{h}", placeholder="empty")
             osell = (c.get("open_sell") or {}) if isinstance(c.get("open_sell"), dict) else {}
@@ -472,7 +472,10 @@ def stock_panel(hosts):
             continue
         old = cur.get(h) or {}
         same = old.get("oil") == oil and old.get("paper") == paper and old.get("asof")
-        new[h] = {"asof": old["asof"] if same else now, "oil": int(oil), "paper": int(paper)}
+        # each item keeps its own reading time: changing only the paper does not make the old oil figure look fresh
+        oil_at = (old.get("oil_asof") or old["asof"]) if old.get("asof") and old.get("oil") == oil else now
+        paper_at = (old.get("paper_asof") or old["asof"]) if old.get("asof") and old.get("paper") == paper else now
+        new[h] = {"asof": min(oil_at, paper_at), "oil_asof": oil_at, "paper_asof": paper_at, "oil": int(oil), "paper": int(paper)}
         if static.get(h):
             new[h]["static"] = True
         if sell_oil or sell_paper:   # held back by open market sell orders; sales after this time are filled from it

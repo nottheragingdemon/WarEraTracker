@@ -3,6 +3,12 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.19 — 2026-12-05
+- **Settings:** oil and paper now have their own reading times. Changing only the paper no longer makes the old oil figure look freshly read.
+- **Oil & Paper:** the accuracy table shows a dash for an item that was not read again.
+- **Low supply alert (back end):** when the estimate has run out, the alert says so and asks for a new reading instead of "0.0 days left".
+- **Back end:** the weekly restore drill also warns when the newest backup is more than 8 days old.
+
 ## 2.27.18 — 2026-12-04
 - **Guide:** a new "Oil & paper accounts" section and updates to the company and status sections for the order collection, accuracy table, game-figure columns and checks.
 - **Docs:** `docs/methodology/orders-and-balance.md` sets out the order cost, the balance estimate and the Northern Ireland tax comparison.
