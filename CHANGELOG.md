@@ -3,6 +3,9 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.21 — 2026-12-06
+- **Oil & Paper:** a card of the open oil and paper buy and sell orders placed by alliance countries, and "Oil on sale" / "Paper on sale" columns in the Account status table. The orders are read each hour from the market's public top-100 list per side (orders further from the market price are not visible).
+
 ## 2.27.20 — 2026-12-06
 - **Oil & Paper:** the estimate accuracy moved from each country card to the Account status table ("Oil error" and "Paper error" columns, from each country's latest readings).
 - **Back end:** when a sell order was already out of the balance reading, its later fills are no longer taken off the estimate again (this had made Malaysia's oil estimate about 50,000 too high).
