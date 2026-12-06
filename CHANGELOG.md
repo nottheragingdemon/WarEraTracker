@@ -3,6 +3,10 @@
 Each version is tagged `vX.Y.Z` by the *Release* workflow (Actions → Release → Run workflow, version without the `v`).
 To go back to a version: `git checkout vX.Y.Z` (or deploy that tag). The collected history (the `state` branch) is separate and is not rolled back.
 
+## 2.27.20 — 2026-12-06
+- **Oil & Paper:** the estimate accuracy moved from each country card to the Account status table ("Oil error" and "Paper error" columns, from each country's latest readings).
+- **Back end:** when a sell order was already out of the balance reading, its later fills are no longer taken off the estimate again (this had made Malaysia's oil estimate about 50,000 too high).
+
 ## 2.27.19 — 2026-12-05
 - **Settings:** oil and paper now have their own reading times. Changing only the paper no longer makes the old oil figure look freshly read.
 - **Oil & Paper:** the accuracy table shows a dash for an item that was not read again.
