@@ -5,7 +5,7 @@ name: Battle check
 # history) runs in the private back-end repo, which publishes site/*.json here every hour.
 on:
   schedule:
-    - cron: "*/15 * * * *"   # GitHub may start runs late or skip one
+    - cron: "*/30 * * * *"   # GitHub may start runs late or skip one
   workflow_dispatch:
     inputs:
       test_alert:

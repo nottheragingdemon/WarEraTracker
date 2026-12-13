@@ -4,7 +4,7 @@ name: Live page check
 # An app that is asleep or can't be looked into is not a failure (the Live app check covers "is it up").
 on:
   schedule:
-    - cron: "47 */6 * * *"
+    - cron: "47 5 * * *"
   workflow_dispatch:
 
 permissions:

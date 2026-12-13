@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""15-minute battle check: posts new battles and ended battles involving the alliance to the Discord webhook.
+"""Battle check (every 30 minutes): posts new battles and ended battles involving the alliance to the Discord webhook.
 
 Runs in this (public) repository; the hourly collector runs in the private back-end repository. It needs only the WarEra
 API key and the webhook. Names (countries, regions) and the alliance's members come from site/data.json; which battles were
@@ -74,7 +74,7 @@ def cap_lines(new, ended, limit=MAX_LINES):
 
 def order_snapshot(active, prev=None, now=None):
     """Country orders in every active battle, for the back end's paper costs: ({"battle|side|country": first seen}, {battle: [type, attacker,
-    defender, region]}). A first-seen time seen before is kept; battles that are no longer active drop out. The 15-minute check sees orders that
+    defender, region]}). A first-seen time seen before is kept; battles that are no longer active drop out. The battle check sees orders that
     are set and removed between two hourly collector runs."""
     prev, now = prev or {}, now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     orders, battles = {}, {}

@@ -55,7 +55,7 @@ function render(){
   if(full.length){var fails=full.slice(0,6).filter(function(r){return r[5]}).length;add(!fails,fails<=1,fails+" of the last "+Math.min(6,full.length)+" full refreshes skipped a stage"+(fails?" (the Last 7 days card shows the week)":""))}
   if(S.orders){var O=S.orders,ca=O.checkAt?hrs(O.checkAt):null;
     add(O.battles>0,false,"Battle orders: "+O.battles+" active battles read in the last 3 h, "+O.seen24h+" country orders first seen in 24 h"+(O.battles>0?"":" — the order stage may have stopped"));
-    if(O.checkAt)add(ca<=3,ca<=12,"15-minute check last supplied orders "+ago(O.checkAt)+" ("+O.checkOrders+" orders)"+(ca<=3?"":" — it may have stopped"))}
+    if(O.checkAt)add(ca<=3,ca<=12,"Battle check last supplied orders "+ago(O.checkAt)+" ("+O.checkOrders+" orders)"+(ca<=3?"":" — it may have stopped"))}
   add(hrs(backupIso)<=8*24,hrs(backupIso)<=15*24,S.lastBackup?"Newest database backup: "+S.lastBackup:"No database backup yet");
   add(hrs(S.digestAt)<=8*24,!S.digestAt||hrs(S.digestAt)<=15*24,S.digestAt?"Weekly digest last sent "+when(S.digestAt):"Weekly digest not sent yet (Mondays 08:23 UTC)");
   add(true,true,"Gateway: "+(S.gateway?"on (warerastats.io first, official API as fallback)":"off — official API only"));
@@ -174,7 +174,7 @@ function dbSizeKids(S){var z=S.dbSize||[];if(!z.length)return[];var mb=function(
   return[el("h3",{text:"Database size: "+mb(last[1])}),box,el("div",{class:"note",text:"Change over the last week: "+(last[1]>=wk[1]?"+":"")+mb(last[1]-wk[1])+". The database is compacted once a week"+(S.vacuumAt?" (last "+S.vacuumAt.slice(0,16).replace("T"," ")+" UTC)":"")+" to give back space from old rows; it is saved compressed to the state branch every hour."})]}
 fetch("data.json").then(function(r){return r.json()}).then(function(d){window.weSchema(d);
   D=d;window.weStale(D.generated);
-  $("meta").textContent="Updated "+when(D.generated)+" · collector runs on GitHub Actions: full refresh hourly, battle check every 15 minutes";
+  $("meta").textContent="Updated "+when(D.generated)+" · collector runs on GitHub Actions: full refresh hourly, battle check every 30 minutes";
   render();
 }).catch(function(e){$("meta").textContent="Could not load data.json: "+e.message});
 })();

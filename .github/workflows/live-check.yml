@@ -3,7 +3,7 @@ name: Live app check
 # Every 6 hours: is the Streamlit app up? (A sleeping app is fine.) A failure posts to the alert webhook.
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 5 * * *"
   workflow_dispatch:
 
 permissions:
